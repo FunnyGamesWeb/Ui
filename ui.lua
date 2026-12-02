@@ -59,7 +59,26 @@ local function place(obj, h)
 	m.Size = UDim2.new(0, W, 0, curY + 2)
 end
 
+-- Alte Session der UI stoppen und Reset-Hooks ausloesen
+local env = (type(getgenv) == "function") and getgenv() or _G
+if env.__MyUiResetHooks then
+	for _, fn in ipairs(env.__MyUiResetHooks) do
+		pcall(fn)
+	end
+end
+env.__MyUiResetHooks = {}
+env.__MyUiSession = (env.__MyUiSession or 0) + 1
+local mySession = env.__MyUiSession
+
 local api = {}
+
+function api:IsActive()
+	return env.__MyUiSession == mySession and g.Parent ~= nil
+end
+
+function api:OnReset(fn)
+	table.insert(env.__MyUiResetHooks, fn)
+end
 
 function api:SetTitle(txt)
 	top.Text = txt
@@ -85,7 +104,10 @@ function api:Button(txt, cb)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 12
 	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 4)
-	b.MouseButton1Click:Connect(function() task.spawn(cb) end)
+	b.MouseButton1Click:Connect(function()
+		if not api:IsActive() then return end
+		task.spawn(cb)
+	end)
 	place(b, 28)
 end
 
@@ -101,7 +123,10 @@ function api:Box(ph, def, cb)
 	box.TextSize = 12
 	box.ClearTextOnFocus = false
 	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
-	box.FocusLost:Connect(function() cb(box.Text) end)
+	box.FocusLost:Connect(function()
+		if not api:IsActive() then return end
+		cb(box.Text)
+	end)
 	place(box, 28)
 end
 
@@ -135,25 +160,37 @@ function api:Toggle(txt, cb, def)
 	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
 
 	local s = def and true or false
-	local function applyState(silent)
+	local function setState(newState, fireCb)
+		s = newState and true or false
 		pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(56, 56, 62)
 		knob.Position = s and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
-		if not silent then task.spawn(function() cb(s) end) end
+		if fireCb and api:IsActive() then
+			task.spawn(function() cb(s) end)
+		end
 	end
-	applyState(true)
+
+	setState(s, false)
 
 	pill.MouseButton1Click:Connect(function()
-		s = not s
-		applyState(false)
+		if not api:IsActive() then return end
+		setState(not s, true)
 	end)
+
+	-- Beim Neuausfuehren Toggle auf Ausgangszustand zuruecksetzen und Callback mit false ausloesen
+	api:OnReset(function()
+		local resetTo = def and true or false
+		setState(resetTo, true)
+	end)
+
 	place(row, 26)
 end
 
 function api:Dropdown(items, cb, def)
-	local idx = 1
+	local startIdx = 1
 	if def and table.find(items, def) then
-		idx = table.find(items, def)
+		startIdx = table.find(items, def)
 	end
+	local idx = startIdx
 
 	local btn = Instance.new("TextButton")
 	btn.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
@@ -175,11 +212,17 @@ function api:Dropdown(items, cb, def)
 	arrow.Parent = btn
 
 	btn.MouseButton1Click:Connect(function()
-		if #items == 0 then return end
+		if not api:IsActive() or #items == 0 then return end
 		idx = (idx % #items) + 1
 		btn.Text = items[idx]
 		task.spawn(function() cb(items[idx]) end)
 	end)
+
+	api:OnReset(function()
+		idx = startIdx
+		btn.Text = items[idx] or ""
+	end)
+
 	place(btn, 28)
 end
 
@@ -225,30 +268,42 @@ function api:Slider(txt, minV, maxV, def, cb)
 	fill.Parent = track
 	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
 
-	local val = math.clamp(def or minV, minV, maxV)
+	local startVal = math.clamp(def or minV, minV, maxV)
+	local val = startVal
 	local drag = false
 
-	local function setVal(v)
+	local function setVal(v, fireCb)
 		val = math.clamp(math.round(v), minV, maxV)
 		local span = math.max(1, maxV - minV)
 		fill.Size = UDim2.new((val - minV) / span, 0, 1, 0)
 		badge.Text = tostring(val)
-		task.spawn(function() cb(val) end)
+		if fireCb and api:IsActive() then
+			task.spawn(function() cb(val) end)
+		end
 	end
-	setVal(val)
 
-	track.MouseButton1Down:Connect(function() drag = true end)
+	setVal(val, false)
+
+	track.MouseButton1Down:Connect(function()
+		if api:IsActive() then drag = true end
+	end)
 	uis.InputEnded:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
 			drag = false
 		end
 	end)
 	uis.InputChanged:Connect(function(inp)
-		if drag and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+		if drag and api:IsActive() and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
 			local pct = math.clamp((inp.Position.X - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
-			setVal(minV + (maxV - minV) * pct)
+			setVal(minV + (maxV - minV) * pct, true)
 		end
 	end)
+
+	api:OnReset(function()
+		drag = false
+		setVal(startVal, true)
+	end)
+
 	place(row, 32)
 end
 
@@ -275,7 +330,8 @@ function api:Picker(txt, def, cb)
 		Color3.fromRGB(185, 95, 245)
 	}
 	local idx = 1
-	local curCol = def or palette[1]
+	local startCol = def or palette[1]
+	local curCol = startCol
 
 	local box = Instance.new("TextButton")
 	box.Size = UDim2.new(0, 26, 0, 26)
@@ -287,11 +343,19 @@ function api:Picker(txt, def, cb)
 	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
 
 	box.MouseButton1Click:Connect(function()
+		if not api:IsActive() then return end
 		idx = (idx % #palette) + 1
 		curCol = palette[idx]
 		box.BackgroundColor3 = curCol
 		task.spawn(function() cb(curCol) end)
 	end)
+
+	api:OnReset(function()
+		idx = 1
+		curCol = startCol
+		box.BackgroundColor3 = curCol
+	end)
+
 	place(row, 30)
 end
 
