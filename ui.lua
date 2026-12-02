@@ -254,6 +254,7 @@ local function buildContainerApi(addItemFn)
 		addItemFn(row, 24)
 	end
 
+	-- Version 1: Normale TextBox wie bisher
 	function target:Box(ph, def, cb, delayCfg)
 		local row = Instance.new("Frame")
 		row.BackgroundTransparency = 1
@@ -279,6 +280,75 @@ local function buildContainerApi(addItemFn)
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, box, ph or "Box", defD, onD)
+		addItemFn(row, 24)
+	end
+
+	-- Version 2: TextBox mit Toggle-Button rechts (gleicher grüner Switch + Knob wie Toggle)
+	function target:BoxToggle(ph, defText, onToggle, onText, defState, delayCfg)
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+
+		local normal = Instance.new("Frame")
+		normal.Size = UDim2.new(1, 0, 1, 0)
+		normal.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+		normal.BorderSizePixel = 0
+		normal.Parent = row
+		Instance.new("UICorner", normal).CornerRadius = UDim.new(0, 3)
+
+		local box = Instance.new("TextBox")
+		box.Size = UDim2.new(1, -46, 1, 0)
+		box.Position = UDim2.new(0, 7, 0, 0)
+		box.BackgroundTransparency = 1
+		box.Text = defText or ""
+		box.PlaceholderText = ph or "..."
+		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
+		box.TextColor3 = Color3.fromRGB(225, 225, 230)
+		box.Font = Enum.Font.GothamBold
+		box.TextSize = 11
+		box.TextXAlignment = Enum.TextXAlignment.Left
+		box.ClearTextOnFocus = false
+		box.Parent = normal
+
+		local pill = Instance.new("TextButton")
+		pill.Size = UDim2.new(0, 34, 0, 16)
+		pill.Position = UDim2.new(1, -38, 0.5, -8)
+		pill.BorderSizePixel = 0
+		pill.Text = ""
+		pill.Parent = normal
+		Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
+
+		local knob = Instance.new("Frame")
+		knob.Size = UDim2.new(0, 12, 0, 12)
+		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
+		knob.BorderSizePixel = 0
+		knob.Parent = pill
+		Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+		local s = defState and true or false
+		local function setState(newState, fireCb)
+			s = newState and true or false
+			pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
+			knob.Position = s and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
+			if fireCb and target:IsActive() and onToggle then
+				task.spawn(function() onToggle(s, box.Text) end)
+			end
+		end
+		setState(s, false)
+
+		box.FocusLost:Connect(function()
+			if not target:IsActive() then return end
+			if onText then onText(box.Text, s) end
+		end)
+
+		pill.MouseButton1Click:Connect(function()
+			if not target:IsActive() then return end
+			setState(not s, true)
+		end)
+		target:OnReset(function() setState(defState and true or false, true) end)
+
+		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+		attachSettingBox(row, normal, ph or "BoxToggle", defD, onD)
 		addItemFn(row, 24)
 	end
 
@@ -335,72 +405,6 @@ local function buildContainerApi(addItemFn)
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, normal, txt, defD, onD)
 		addItemFn(row, 22)
-	end
-
-	function target:BoxToggle(ph, defText, onToggle, onText, defState, delayCfg)
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-
-		local normal = Instance.new("Frame")
-		normal.Size = UDim2.new(1, 0, 1, 0)
-		normal.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
-		normal.BorderSizePixel = 0
-		normal.Parent = row
-		Instance.new("UICorner", normal).CornerRadius = UDim.new(0, 3)
-
-		local box = Instance.new("TextBox")
-		box.Size = UDim2.new(1, -48, 1, 0)
-		box.Position = UDim2.new(0, 7, 0, 0)
-		box.BackgroundTransparency = 1
-		box.Text = defText or ""
-		box.PlaceholderText = ph or "..."
-		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
-		box.TextColor3 = Color3.fromRGB(225, 225, 230)
-		box.Font = Enum.Font.GothamBold
-		box.TextSize = 11
-		box.TextXAlignment = Enum.TextXAlignment.Left
-		box.ClearTextOnFocus = false
-		box.Parent = normal
-
-		local sqToggle = Instance.new("TextButton")
-		sqToggle.Size = UDim2.new(0, 36, 0, 18)
-		sqToggle.Position = UDim2.new(1, -40, 0.5, -9)
-		sqToggle.BorderSizePixel = 0
-		sqToggle.Text = ""
-		sqToggle.Parent = normal
-		Instance.new("UICorner", sqToggle).CornerRadius = UDim.new(0, 3)
-
-		local knob = Instance.new("Frame")
-		knob.Size = UDim2.new(0, 12, 0, 14)
-		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
-		knob.BorderSizePixel = 0
-		knob.Parent = sqToggle
-		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, 2)
-
-		local s = defState and true or false
-		local function setState(newState, fireCb)
-			s = newState and true or false
-			sqToggle.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
-			knob.Position = s and UDim2.new(1, -15, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
-			if fireCb and target:IsActive() and onToggle then task.spawn(function() onToggle(s, box.Text) end) end
-		end
-		setState(s, false)
-
-		box.FocusLost:Connect(function()
-			if not target:IsActive() then return end
-			if onText then onText(box.Text, s) end
-		end)
-
-		sqToggle.MouseButton1Click:Connect(function()
-			if not target:IsActive() then return end
-			setState(not s, true)
-		end)
-		target:OnReset(function() setState(defState and true or false, true) end)
-
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, normal, ph or "BoxToggle", defD, onD)
-		addItemFn(row, 25)
 	end
 
 	function target:Dropdown(items, cb, def, delayCfg)
