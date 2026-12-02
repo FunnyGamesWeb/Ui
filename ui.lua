@@ -11,72 +11,72 @@ g.ResetOnSpawn = false
 g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 g.Parent = cg
 
-local W, topH, pad = 216, 30, 6
+local W, topH, pad = 216, 28, 5
 
 local m = Instance.new("Frame")
-m.Size = UDim2.new(0, W, 0, topH + 14)
-m.Position = UDim2.new(0.4, 0, 0.25, 0)
-m.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+m.Size = UDim2.new(0, W, 0, topH + 12)
+m.Position = UDim2.new(0.25, 0, 0.35, 0)
+m.BackgroundColor3 = Color3.fromRGB(26, 26, 28)
 m.BorderSizePixel = 0
 m.Active = true
 m.Draggable = true
 m.Parent = g
-Instance.new("UICorner", m).CornerRadius = UDim.new(0, 6)
+Instance.new("UICorner", m).CornerRadius = UDim.new(0, 4)
 
 local top = Instance.new("Frame")
 top.Size = UDim2.new(1, 0, 0, topH)
-top.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+top.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
 top.BorderSizePixel = 0
 top.Parent = m
-Instance.new("UICorner", top).CornerRadius = UDim.new(0, 6)
+Instance.new("UICorner", top).CornerRadius = UDim.new(0, 4)
 
 local topFix = Instance.new("Frame")
-topFix.Size = UDim2.new(1, 0, 0, 8)
-topFix.Position = UDim2.new(0, 0, 1, -8)
-topFix.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+topFix.Size = UDim2.new(1, 0, 0, 6)
+topFix.Position = UDim2.new(0, 0, 1, -6)
+topFix.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
 topFix.BorderSizePixel = 0
 topFix.Parent = top
 
 local titleLbl = Instance.new("TextLabel")
-titleLbl.Size = UDim2.new(1, -68, 1, 0)
-titleLbl.Position = UDim2.new(0, 10, 0, 0)
+titleLbl.Size = UDim2.new(1, -56, 1, 0)
+titleLbl.Position = UDim2.new(0, 28, 0, 0)
 titleLbl.BackgroundTransparency = 1
 titleLbl.Text = "Combat"
-titleLbl.TextColor3 = Color3.fromRGB(235, 235, 240)
+titleLbl.TextColor3 = Color3.fromRGB(235, 235, 238)
 titleLbl.Font = Enum.Font.GothamBold
-titleLbl.TextSize = 13
-titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+titleLbl.TextSize = 12
+titleLbl.TextXAlignment = Enum.TextXAlignment.Center
 titleLbl.Parent = top
 
-local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, 22, 0, 22)
-minBtn.Position = UDim2.new(1, -26, 0.5, -11)
-minBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 44)
-minBtn.BorderSizePixel = 0
-minBtn.Text = "-"
-minBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
-minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 15
-minBtn.ZIndex = 10
-minBtn.Parent = top
-Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
-
 local cfgBtn = Instance.new("TextButton")
-cfgBtn.Size = UDim2.new(0, 22, 0, 22)
-cfgBtn.Position = UDim2.new(1, -52, 0.5, -11)
-cfgBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 44)
+cfgBtn.Size = UDim2.new(0, 20, 0, 20)
+cfgBtn.Position = UDim2.new(1, -44, 0.5, -10)
+cfgBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
 cfgBtn.BorderSizePixel = 0
 cfgBtn.Text = "S"
-cfgBtn.TextColor3 = Color3.fromRGB(210, 210, 220)
+cfgBtn.TextColor3 = Color3.fromRGB(190, 190, 198)
 cfgBtn.Font = Enum.Font.GothamBold
-cfgBtn.TextSize = 12
+cfgBtn.TextSize = 11
 cfgBtn.ZIndex = 10
 cfgBtn.Parent = top
-Instance.new("UICorner", cfgBtn).CornerRadius = UDim.new(0, 4)
+Instance.new("UICorner", cfgBtn).CornerRadius = UDim.new(0, 3)
+
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, 20, 0, 20)
+minBtn.Position = UDim2.new(1, -22, 0.5, -10)
+minBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+minBtn.BorderSizePixel = 0
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(220, 220, 226)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 14
+minBtn.ZIndex = 10
+minBtn.Parent = top
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 3)
 
 local c = Instance.new("Frame")
-c.Size = UDim2.new(1, -18, 0, 0)
-c.Position = UDim2.new(0, 9, 0, topH + 8)
+c.Size = UDim2.new(1, -16, 0, 0)
+c.Position = UDim2.new(0, 8, 0, topH + 6)
 c.BackgroundTransparency = 1
 c.Parent = m
 
@@ -115,8 +115,8 @@ local function relayout()
 		c.Visible = true
 		minBtn.Text = "-"
 		topFix.Visible = true
-		c.Size = UDim2.new(1, -18, 0, contentH)
-		m.Size = UDim2.new(0, W, 0, topH + 8 + contentH + 8)
+		c.Size = UDim2.new(1, -16, 0, contentH)
+		m.Size = UDim2.new(0, W, 0, topH + 6 + contentH + 7)
 	else
 		c.Visible = false
 		minBtn.Text = "+"
@@ -126,8 +126,8 @@ local function relayout()
 end
 
 local function refreshSettingsView()
-	cfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(38, 38, 44)
-	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(210, 210, 220)
+	cfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(36, 36, 40)
+	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 198)
 	for _, entry in ipairs(itemEntries) do
 		if entry.normal then entry.normal.Visible = not settingsMode end
 		if entry.setting then entry.setting.Visible = settingsMode end
@@ -159,35 +159,35 @@ local mySession = env.__MyUiSession
 local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDelayChange)
 	local boxRow = Instance.new("Frame")
 	boxRow.Size = UDim2.new(1, 0, 1, 0)
-	boxRow.BackgroundColor3 = Color3.fromRGB(36, 36, 42)
+	boxRow.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
 	boxRow.BorderSizePixel = 0
 	boxRow.Visible = false
 	boxRow.Parent = row
-	Instance.new("UICorner", boxRow).CornerRadius = UDim.new(0, 4)
+	Instance.new("UICorner", boxRow).CornerRadius = UDim.new(0, 3)
 
 	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, -68, 1, 0)
-	lbl.Position = UDim2.new(0, 8, 0, 0)
+	lbl.Size = UDim2.new(1, -64, 1, 0)
+	lbl.Position = UDim2.new(0, 7, 0, 0)
 	lbl.BackgroundTransparency = 1
 	lbl.Text = labelText or "Item"
-	lbl.TextColor3 = Color3.fromRGB(225, 225, 232)
+	lbl.TextColor3 = Color3.fromRGB(215, 215, 220)
 	lbl.Font = Enum.Font.GothamBold
 	lbl.TextSize = 11
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.Parent = boxRow
 
 	local inp = Instance.new("TextBox")
-	inp.Size = UDim2.new(0, 52, 0, 20)
-	inp.Position = UDim2.new(1, -56, 0.5, -10)
-	inp.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
+	inp.Size = UDim2.new(0, 48, 0, 18)
+	inp.Position = UDim2.new(1, -52, 0.5, -9)
+	inp.BackgroundColor3 = Color3.fromRGB(22, 22, 25)
 	inp.BorderSizePixel = 0
 	inp.Text = tostring(defaultDelay or 0.5)
-	inp.TextColor3 = Color3.fromRGB(245, 245, 250)
+	inp.TextColor3 = Color3.fromRGB(240, 240, 244)
 	inp.Font = Enum.Font.GothamBold
 	inp.TextSize = 11
 	inp.ClearTextOnFocus = false
 	inp.Parent = boxRow
-	Instance.new("UICorner", inp).CornerRadius = UDim.new(0, 4)
+	Instance.new("UICorner", inp).CornerRadius = UDim.new(0, 3)
 
 	inp.FocusLost:Connect(function()
 		local num = tonumber(inp.Text)
@@ -222,11 +222,11 @@ local function buildContainerApi(addItemFn)
 		local lbl = Instance.new("TextLabel")
 		lbl.BackgroundTransparency = 1
 		lbl.Text = txt
-		lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
+		lbl.TextColor3 = Color3.fromRGB(225, 225, 228)
 		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 12
+		lbl.TextSize = 11
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		addItemFn(lbl, 18)
+		addItemFn(lbl, 16)
 	end
 
 	function target:Button(txt, cb, delayCfg)
@@ -235,14 +235,14 @@ local function buildContainerApi(addItemFn)
 
 		local b = Instance.new("TextButton")
 		b.Size = UDim2.new(1, 0, 1, 0)
-		b.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+		b.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
 		b.BorderSizePixel = 0
 		b.Text = txt
-		b.TextColor3 = Color3.fromRGB(220, 220, 225)
+		b.TextColor3 = Color3.fromRGB(215, 215, 220)
 		b.Font = Enum.Font.GothamBold
-		b.TextSize = 12
+		b.TextSize = 11
 		b.Parent = row
-		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 4)
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 3)
 		b.MouseButton1Click:Connect(function()
 			if not target:IsActive() then return end
 			task.spawn(cb)
@@ -251,7 +251,7 @@ local function buildContainerApi(addItemFn)
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.1
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, b, txt, defD, onD)
-		addItemFn(row, 28)
+		addItemFn(row, 24)
 	end
 
 	function target:Box(ph, def, cb, delayCfg)
@@ -260,17 +260,17 @@ local function buildContainerApi(addItemFn)
 
 		local box = Instance.new("TextBox")
 		box.Size = UDim2.new(1, 0, 1, 0)
-		box.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+		box.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
 		box.BorderSizePixel = 0
 		box.Text = def or ""
 		box.PlaceholderText = ph or "TextBox"
-		box.PlaceholderColor3 = Color3.fromRGB(150, 150, 158)
-		box.TextColor3 = Color3.fromRGB(220, 220, 225)
+		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
+		box.TextColor3 = Color3.fromRGB(220, 220, 224)
 		box.Font = Enum.Font.GothamBold
-		box.TextSize = 12
+		box.TextSize = 11
 		box.ClearTextOnFocus = false
 		box.Parent = row
-		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 3)
 		box.FocusLost:Connect(function()
 			if not target:IsActive() then return end
 			cb(box.Text)
@@ -279,7 +279,7 @@ local function buildContainerApi(addItemFn)
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, box, ph or "Box", defD, onD)
-		addItemFn(row, 28)
+		addItemFn(row, 24)
 	end
 
 	function target:Toggle(txt, cb, def, delayCfg)
@@ -292,26 +292,26 @@ local function buildContainerApi(addItemFn)
 		normal.Parent = row
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -50, 1, 0)
+		lbl.Size = UDim2.new(1, -46, 1, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.Text = txt
-		lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
+		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
 		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 12
+		lbl.TextSize = 11
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Parent = normal
 
 		local pill = Instance.new("TextButton")
-		pill.Size = UDim2.new(0, 40, 0, 20)
-		pill.Position = UDim2.new(1, -40, 0.5, -10)
+		pill.Size = UDim2.new(0, 36, 0, 18)
+		pill.Position = UDim2.new(1, -36, 0.5, -9)
 		pill.BorderSizePixel = 0
 		pill.Text = ""
 		pill.Parent = normal
 		Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
 
 		local knob = Instance.new("Frame")
-		knob.Size = UDim2.new(0, 14, 0, 14)
-		knob.BackgroundColor3 = Color3.fromRGB(245, 245, 248)
+		knob.Size = UDim2.new(0, 12, 0, 12)
+		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
 		knob.BorderSizePixel = 0
 		knob.Parent = pill
 		Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
@@ -319,8 +319,8 @@ local function buildContainerApi(addItemFn)
 		local s = def and true or false
 		local function setState(newState, fireCb)
 			s = newState and true or false
-			pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(56, 56, 62)
-			knob.Position = s and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
+			pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
+			knob.Position = s and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6)
 			if fireCb and target:IsActive() then task.spawn(function() cb(s) end) end
 		end
 		setState(s, false)
@@ -334,7 +334,7 @@ local function buildContainerApi(addItemFn)
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, normal, txt, defD, onD)
-		addItemFn(row, 26)
+		addItemFn(row, 22)
 	end
 
 	function target:BoxToggle(ph, defText, onToggle, onText, defState, delayCfg)
@@ -343,45 +343,45 @@ local function buildContainerApi(addItemFn)
 
 		local normal = Instance.new("Frame")
 		normal.Size = UDim2.new(1, 0, 1, 0)
-		normal.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+		normal.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
 		normal.BorderSizePixel = 0
 		normal.Parent = row
-		Instance.new("UICorner", normal).CornerRadius = UDim.new(0, 4)
+		Instance.new("UICorner", normal).CornerRadius = UDim.new(0, 3)
 
 		local box = Instance.new("TextBox")
-		box.Size = UDim2.new(1, -56, 1, 0)
-		box.Position = UDim2.new(0, 8, 0, 0)
+		box.Size = UDim2.new(1, -48, 1, 0)
+		box.Position = UDim2.new(0, 7, 0, 0)
 		box.BackgroundTransparency = 1
 		box.Text = defText or ""
 		box.PlaceholderText = ph or "..."
-		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 155)
-		box.TextColor3 = Color3.fromRGB(235, 235, 240)
+		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
+		box.TextColor3 = Color3.fromRGB(225, 225, 230)
 		box.Font = Enum.Font.GothamBold
-		box.TextSize = 12
+		box.TextSize = 11
 		box.TextXAlignment = Enum.TextXAlignment.Left
 		box.ClearTextOnFocus = false
 		box.Parent = normal
 
 		local sqToggle = Instance.new("TextButton")
-		sqToggle.Size = UDim2.new(0, 40, 0, 22)
-		sqToggle.Position = UDim2.new(1, -44, 0.5, -11)
+		sqToggle.Size = UDim2.new(0, 36, 0, 18)
+		sqToggle.Position = UDim2.new(1, -40, 0.5, -9)
 		sqToggle.BorderSizePixel = 0
 		sqToggle.Text = ""
 		sqToggle.Parent = normal
-		Instance.new("UICorner", sqToggle).CornerRadius = UDim.new(0, 4)
+		Instance.new("UICorner", sqToggle).CornerRadius = UDim.new(0, 3)
 
 		local knob = Instance.new("Frame")
-		knob.Size = UDim2.new(0, 14, 0, 16)
-		knob.BackgroundColor3 = Color3.fromRGB(245, 245, 248)
+		knob.Size = UDim2.new(0, 12, 0, 14)
+		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
 		knob.BorderSizePixel = 0
 		knob.Parent = sqToggle
-		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, 3)
+		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, 2)
 
 		local s = defState and true or false
 		local function setState(newState, fireCb)
 			s = newState and true or false
-			sqToggle.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(60, 60, 68)
-			knob.Position = s and UDim2.new(1, -17, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
+			sqToggle.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
+			knob.Position = s and UDim2.new(1, -15, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
 			if fireCb and target:IsActive() and onToggle then task.spawn(function() onToggle(s, box.Text) end) end
 		end
 		setState(s, false)
@@ -400,7 +400,55 @@ local function buildContainerApi(addItemFn)
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, normal, ph or "BoxToggle", defD, onD)
-		addItemFn(row, 30)
+		addItemFn(row, 25)
+	end
+
+	function target:Dropdown(items, cb, def, delayCfg)
+		local startIdx = 1
+		if def and table.find(items, def) then
+			startIdx = table.find(items, def)
+		end
+		local idx = startIdx
+
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1, 0, 1, 0)
+		btn.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+		btn.BorderSizePixel = 0
+		btn.Text = items[idx] or ""
+		btn.TextColor3 = Color3.fromRGB(215, 215, 220)
+		btn.Font = Enum.Font.GothamBold
+		btn.TextSize = 11
+		btn.Parent = row
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 3)
+
+		local arrow = Instance.new("TextLabel")
+		arrow.Size = UDim2.new(0, 18, 1, 0)
+		arrow.Position = UDim2.new(1, -18, 0, 0)
+		arrow.BackgroundTransparency = 1
+		arrow.Text = ">"
+		arrow.TextColor3 = Color3.fromRGB(210, 210, 215)
+		arrow.Font = Enum.Font.GothamBold
+		arrow.TextSize = 12
+		arrow.Parent = btn
+
+		btn.MouseButton1Click:Connect(function()
+			if not target:IsActive() or #items == 0 then return end
+			idx = (idx % #items) + 1
+			btn.Text = items[idx]
+			task.spawn(function() cb(items[idx]) end)
+		end)
+		target:OnReset(function()
+			idx = startIdx
+			btn.Text = items[idx] or ""
+		end)
+
+		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+		attachSettingBox(row, btn, items[idx] or "Drop", defD, onD)
+		addItemFn(row, 24)
 	end
 
 	function target:Slider(txt, minV, maxV, def, cb, delayCfg)
@@ -413,42 +461,39 @@ local function buildContainerApi(addItemFn)
 		normal.Parent = row
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -48, 0, 18)
+		lbl.Size = UDim2.new(1, -36, 0, 16)
 		lbl.Position = UDim2.new(0, 0, 0, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.Text = txt
-		lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
+		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
 		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 12
+		lbl.TextSize = 11
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.Parent = normal
 
-		local badge = Instance.new("TextLabel")
-		badge.Size = UDim2.new(0, 42, 0, 18)
-		badge.Position = UDim2.new(1, -42, 0, 0)
-		badge.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
-		badge.BorderSizePixel = 0
-		badge.TextColor3 = Color3.fromRGB(220, 220, 225)
-		badge.Font = Enum.Font.GothamBold
-		badge.TextSize = 11
-		badge.Parent = normal
-		Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 4)
+		local valLbl = Instance.new("TextLabel")
+		valLbl.Size = UDim2.new(0, 34, 0, 16)
+		valLbl.Position = UDim2.new(1, -34, 0, 0)
+		valLbl.BackgroundTransparency = 1
+		valLbl.TextColor3 = Color3.fromRGB(220, 220, 224)
+		valLbl.Font = Enum.Font.GothamBold
+		valLbl.TextSize = 11
+		valLbl.TextXAlignment = Enum.TextXAlignment.Right
+		valLbl.Parent = normal
 
 		local track = Instance.new("TextButton")
-		track.Size = UDim2.new(1, 0, 0, 4)
-		track.Position = UDim2.new(0, 0, 0, 25)
-		track.BackgroundColor3 = Color3.fromRGB(52, 52, 58)
+		track.Size = UDim2.new(1, 0, 0, 3)
+		track.Position = UDim2.new(0, 0, 0, 21)
+		track.BackgroundColor3 = Color3.fromRGB(58, 58, 62)
 		track.BorderSizePixel = 0
 		track.Text = ""
 		track.Parent = normal
-		Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
 
 		local fill = Instance.new("Frame")
 		fill.Size = UDim2.new(0, 0, 1, 0)
-		fill.BackgroundColor3 = Color3.fromRGB(235, 235, 240)
+		fill.BackgroundColor3 = Color3.fromRGB(235, 235, 238)
 		fill.BorderSizePixel = 0
 		fill.Parent = track
-		Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
 
 		local startVal = math.clamp(def or minV, minV, maxV)
 		local val, drag = startVal, false
@@ -457,7 +502,7 @@ local function buildContainerApi(addItemFn)
 			val = math.clamp(math.round(v), minV, maxV)
 			local span = math.max(1, maxV - minV)
 			fill.Size = UDim2.new((val - minV) / span, 0, 1, 0)
-			badge.Text = tostring(val)
+			valLbl.Text = tostring(val)
 			if fireCb and target:IsActive() then task.spawn(function() cb(val) end) end
 		end
 		setVal(val, false)
@@ -478,7 +523,66 @@ local function buildContainerApi(addItemFn)
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.1
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, normal, txt, defD, onD)
-		addItemFn(row, 34)
+		addItemFn(row, 26)
+	end
+
+	function target:Picker(txt, def, cb, delayCfg)
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+
+		local normal = Instance.new("Frame")
+		normal.Size = UDim2.new(1, 0, 1, 0)
+		normal.BackgroundTransparency = 1
+		normal.Parent = row
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -28, 1, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.Text = txt
+		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 11
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.Parent = normal
+
+		local palette = {
+			Color3.fromRGB(255, 255, 255),
+			Color3.fromRGB(235, 70, 70),
+			Color3.fromRGB(70, 195, 115),
+			Color3.fromRGB(75, 145, 255),
+			Color3.fromRGB(245, 195, 65),
+			Color3.fromRGB(185, 95, 245)
+		}
+		local idx = 1
+		local startCol = def or palette[1]
+		local curCol = startCol
+
+		local box = Instance.new("TextButton")
+		box.Size = UDim2.new(0, 20, 0, 14)
+		box.Position = UDim2.new(1, -20, 0.5, -7)
+		box.BackgroundColor3 = curCol
+		box.BorderSizePixel = 0
+		box.Text = ""
+		box.Parent = normal
+		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 2)
+
+		box.MouseButton1Click:Connect(function()
+			if not target:IsActive() then return end
+			idx = (idx % #palette) + 1
+			curCol = palette[idx]
+			box.BackgroundColor3 = curCol
+			task.spawn(function() cb(curCol) end)
+		end)
+		target:OnReset(function()
+			idx = 1
+			curCol = startCol
+			box.BackgroundColor3 = curCol
+		end)
+
+		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+		attachSettingBox(row, normal, txt, defD, onD)
+		addItemFn(row, 20)
 	end
 
 	return target
@@ -492,35 +596,35 @@ local api = buildContainerApi(function(obj, h)
 end)
 
 function api:Tab(name, defaultOpen)
-	local headerH = 26
+	local headerH = 22
 	local header = Instance.new("TextButton")
 	header.Size = UDim2.new(1, 0, 0, headerH)
-	header.BackgroundColor3 = Color3.fromRGB(34, 34, 40)
+	header.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
 	header.BorderSizePixel = 0
 	header.Text = ""
 	header.AutoButtonColor = false
 	header.Parent = c
-	Instance.new("UICorner", header).CornerRadius = UDim.new(0, 5)
+	Instance.new("UICorner", header).CornerRadius = UDim.new(0, 3)
 
 	local tabLbl = Instance.new("TextLabel")
-	tabLbl.Size = UDim2.new(1, -30, 1, 0)
-	tabLbl.Position = UDim2.new(0, 9, 0, 0)
+	tabLbl.Size = UDim2.new(1, -24, 1, 0)
+	tabLbl.Position = UDim2.new(0, 7, 0, 0)
 	tabLbl.BackgroundTransparency = 1
 	tabLbl.Text = name
-	tabLbl.TextColor3 = Color3.fromRGB(235, 235, 242)
+	tabLbl.TextColor3 = Color3.fromRGB(230, 230, 234)
 	tabLbl.Font = Enum.Font.GothamBold
-	tabLbl.TextSize = 12
+	tabLbl.TextSize = 11
 	tabLbl.TextXAlignment = Enum.TextXAlignment.Left
 	tabLbl.Parent = header
 
 	local toggleSign = Instance.new("TextLabel")
-	toggleSign.Size = UDim2.new(0, 22, 1, 0)
-	toggleSign.Position = UDim2.new(1, -24, 0, 0)
+	toggleSign.Size = UDim2.new(0, 18, 1, 0)
+	toggleSign.Position = UDim2.new(1, -20, 0, 0)
 	toggleSign.BackgroundTransparency = 1
 	toggleSign.Text = (defaultOpen == false) and "+" or "-"
-	toggleSign.TextColor3 = Color3.fromRGB(210, 210, 220)
+	toggleSign.TextColor3 = Color3.fromRGB(205, 205, 212)
 	toggleSign.Font = Enum.Font.GothamBold
-	toggleSign.TextSize = 15
+	toggleSign.TextSize = 13
 	toggleSign.Parent = header
 
 	local body = Instance.new("Frame")
