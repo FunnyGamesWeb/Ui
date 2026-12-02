@@ -568,7 +568,6 @@ local function buildContainerApi(addItemFn)
 		addItemFn(row, 20)
 	end
 
-	-- Eingebaute Kurz-Helfer für saubere Hauptskripte
 	function target:Loop(txt, delay, fn)
 		local active, waitTime, runId = false, delay or 0.5, 0
 		target:Toggle(txt, function(v)
