@@ -41,7 +41,7 @@ topFix.BorderSizePixel = 0
 topFix.Parent = top
 
 local titleLbl = Instance.new("TextLabel")
-titleLbl.Size = UDim2.new(1, -topH - 14, 1, 0)
+titleLbl.Size = UDim2.new(1, -68, 1, 0)
 titleLbl.Position = UDim2.new(0, 10, 0, 0)
 titleLbl.BackgroundTransparency = 1
 titleLbl.Text = "Combat"
@@ -53,8 +53,8 @@ titleLbl.Parent = top
 
 local minBtn = Instance.new("TextButton")
 minBtn.Name = "MinRight"
-minBtn.Size = UDim2.new(0, topH, 1, 0)
-minBtn.Position = UDim2.new(1, -topH, 0, 0)
+minBtn.Size = UDim2.new(0, 24, 0, 24)
+minBtn.Position = UDim2.new(1, -28, 0.5, -12)
 minBtn.BackgroundTransparency = 1
 minBtn.Text = "-"
 minBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
@@ -63,6 +63,18 @@ minBtn.TextSize = 16
 minBtn.ZIndex = 10
 minBtn.Parent = top
 
+local cfgBtn = Instance.new("TextButton")
+cfgBtn.Name = "SettingsRight"
+cfgBtn.Size = UDim2.new(0, 24, 0, 24)
+cfgBtn.Position = UDim2.new(1, -56, 0.5, -12)
+cfgBtn.BackgroundTransparency = 1
+cfgBtn.Text = "⚙"
+cfgBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
+cfgBtn.Font = Enum.Font.GothamBold
+cfgBtn.TextSize = 14
+cfgBtn.ZIndex = 10
+cfgBtn.Parent = top
+
 local c = Instance.new("Frame")
 c.Size = UDim2.new(1, -18, 0, 0)
 c.Position = UDim2.new(0, 9, 0, topH + 8)
@@ -70,6 +82,9 @@ c.BackgroundTransparency = 1
 c.Parent = m
 
 local open = true
+local settingsMode = false
+local itemEntries = {}
+
 local function syncSize()
 	if open then
 		c.Visible = true
@@ -85,9 +100,26 @@ local function syncSize()
 	end
 end
 
+local function refreshSettingsView()
+	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(95, 200, 130) or Color3.fromRGB(185, 185, 195)
+	for _, entry in ipairs(itemEntries) do
+		if entry.normal then entry.normal.Visible = not settingsMode end
+		if entry.setting then entry.setting.Visible = settingsMode end
+	end
+end
+
 minBtn.MouseButton1Click:Connect(function()
 	open = not open
 	syncSize()
+end)
+
+cfgBtn.MouseButton1Click:Connect(function()
+	if not open then
+		open = true
+		syncSize()
+	end
+	settingsMode = not settingsMode
+	refreshSettingsView()
 end)
 
 local function place(obj, h)
@@ -96,6 +128,50 @@ local function place(obj, h)
 	obj.Parent = c
 	curY += h + pad
 	syncSize()
+end
+
+local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDelayChange)
+	local boxRow = Instance.new("Frame")
+	boxRow.Size = UDim2.new(1, 0, 1, 0)
+	boxRow.BackgroundTransparency = 1
+	boxRow.Visible = false
+	boxRow.Parent = row
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -66, 1, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.Text = (labelText or "Item") .. " delay"
+	lbl.TextColor3 = Color3.fromRGB(205, 205, 215)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 11
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = boxRow
+
+	local inp = Instance.new("TextBox")
+	inp.Size = UDim2.new(0, 58, 0, 22)
+	inp.Position = UDim2.new(1, -58, 0.5, -11)
+	inp.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+	inp.BorderSizePixel = 0
+	inp.Text = tostring(defaultDelay or 0.5)
+	inp.TextColor3 = Color3.fromRGB(240, 240, 245)
+	inp.Font = Enum.Font.GothamBold
+	inp.TextSize = 11
+	inp.ClearTextOnFocus = false
+	inp.Parent = boxRow
+	Instance.new("UICorner", inp).CornerRadius = UDim.new(0, 4)
+
+	inp.FocusLost:Connect(function()
+		local num = tonumber(inp.Text)
+		if num ~= nil then
+			num = math.max(0, num)
+			inp.Text = tostring(num)
+			if onDelayChange then onDelayChange(num) end
+		else
+			inp.Text = tostring(defaultDelay or 0.5)
+		end
+	end)
+
+	table.insert(itemEntries, { normal = normalHolder, setting = boxRow })
 end
 
 local env = (type(getgenv) == "function") and getgenv() or _G
@@ -133,24 +209,37 @@ function api:Section(txt)
 	place(lbl, 18)
 end
 
-function api:Button(txt, cb)
+function api:Button(txt, cb, delayCfg)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+
 	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, 0, 1, 0)
 	b.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
 	b.BorderSizePixel = 0
 	b.Text = txt
 	b.TextColor3 = Color3.fromRGB(220, 220, 225)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 12
+	b.Parent = row
 	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 4)
 	b.MouseButton1Click:Connect(function()
 		if not api:IsActive() then return end
 		task.spawn(cb)
 	end)
-	place(b, 28)
+
+	local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.1
+	local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+	attachSettingBox(row, b, txt, defD, onD)
+	place(row, 28)
 end
 
-function api:Box(ph, def, cb)
+function api:Box(ph, def, cb, delayCfg)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+
 	local box = Instance.new("TextBox")
+	box.Size = UDim2.new(1, 0, 1, 0)
 	box.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
 	box.BorderSizePixel = 0
 	box.Text = def or ""
@@ -160,17 +249,27 @@ function api:Box(ph, def, cb)
 	box.Font = Enum.Font.GothamBold
 	box.TextSize = 12
 	box.ClearTextOnFocus = false
+	box.Parent = row
 	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
 	box.FocusLost:Connect(function()
 		if not api:IsActive() then return end
 		cb(box.Text)
 	end)
-	place(box, 28)
+
+	local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+	local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+	attachSettingBox(row, box, ph or "Box", defD, onD)
+	place(row, 28)
 end
 
-function api:Toggle(txt, cb, def)
+function api:Toggle(txt, cb, def, delayCfg)
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
+
+	local normal = Instance.new("Frame")
+	normal.Size = UDim2.new(1, 0, 1, 0)
+	normal.BackgroundTransparency = 1
+	normal.Parent = row
 
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -50, 1, 0)
@@ -180,14 +279,14 @@ function api:Toggle(txt, cb, def)
 	lbl.Font = Enum.Font.GothamBold
 	lbl.TextSize = 12
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Parent = row
+	lbl.Parent = normal
 
 	local pill = Instance.new("TextButton")
 	pill.Size = UDim2.new(0, 40, 0, 20)
 	pill.Position = UDim2.new(1, -40, 0.5, -10)
 	pill.BorderSizePixel = 0
 	pill.Text = ""
-	pill.Parent = row
+	pill.Parent = normal
 	Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
 
 	local knob = Instance.new("Frame")
@@ -218,23 +317,31 @@ function api:Toggle(txt, cb, def)
 		setState(def and true or false, true)
 	end)
 
+	local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+	local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+	attachSettingBox(row, normal, txt, defD, onD)
 	place(row, 26)
 end
 
-function api:Dropdown(items, cb, def)
+function api:Dropdown(items, cb, def, delayCfg)
 	local startIdx = 1
 	if def and table.find(items, def) then
 		startIdx = table.find(items, def)
 	end
 	local idx = startIdx
 
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+
 	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 1, 0)
 	btn.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
 	btn.BorderSizePixel = 0
 	btn.Text = items[idx] or ""
 	btn.TextColor3 = Color3.fromRGB(220, 220, 225)
 	btn.Font = Enum.Font.GothamBold
 	btn.TextSize = 12
+	btn.Parent = row
 	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
 
 	local arrow = Instance.new("TextLabel")
@@ -259,12 +366,20 @@ function api:Dropdown(items, cb, def)
 		btn.Text = items[idx] or ""
 	end)
 
-	place(btn, 28)
+	local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+	local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+	attachSettingBox(row, btn, items[idx] or "Drop", defD, onD)
+	place(row, 28)
 end
 
-function api:Slider(txt, minV, maxV, def, cb)
+function api:Slider(txt, minV, maxV, def, cb, delayCfg)
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
+
+	local normal = Instance.new("Frame")
+	normal.Size = UDim2.new(1, 0, 1, 0)
+	normal.BackgroundTransparency = 1
+	normal.Parent = row
 
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -48, 0, 18)
@@ -275,7 +390,7 @@ function api:Slider(txt, minV, maxV, def, cb)
 	lbl.Font = Enum.Font.GothamBold
 	lbl.TextSize = 12
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Parent = row
+	lbl.Parent = normal
 
 	local badge = Instance.new("TextLabel")
 	badge.Size = UDim2.new(0, 42, 0, 18)
@@ -285,7 +400,7 @@ function api:Slider(txt, minV, maxV, def, cb)
 	badge.TextColor3 = Color3.fromRGB(220, 220, 225)
 	badge.Font = Enum.Font.GothamBold
 	badge.TextSize = 11
-	badge.Parent = row
+	badge.Parent = normal
 	Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 4)
 
 	local track = Instance.new("TextButton")
@@ -294,7 +409,7 @@ function api:Slider(txt, minV, maxV, def, cb)
 	track.BackgroundColor3 = Color3.fromRGB(52, 52, 58)
 	track.BorderSizePixel = 0
 	track.Text = ""
-	track.Parent = row
+	track.Parent = normal
 	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
 
 	local fill = Instance.new("Frame")
@@ -340,12 +455,20 @@ function api:Slider(txt, minV, maxV, def, cb)
 		setVal(startVal, true)
 	end)
 
+	local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.1
+	local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+	attachSettingBox(row, normal, txt, defD, onD)
 	place(row, 34)
 end
 
-function api:Picker(txt, def, cb)
+function api:Picker(txt, def, cb, delayCfg)
 	local row = Instance.new("Frame")
 	row.BackgroundTransparency = 1
+
+	local normal = Instance.new("Frame")
+	normal.Size = UDim2.new(1, 0, 1, 0)
+	normal.BackgroundTransparency = 1
+	normal.Parent = row
 
 	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -36, 1, 0)
@@ -355,7 +478,7 @@ function api:Picker(txt, def, cb)
 	lbl.Font = Enum.Font.GothamBold
 	lbl.TextSize = 12
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Parent = row
+	lbl.Parent = normal
 
 	local palette = {
 		Color3.fromRGB(255, 255, 255),
@@ -375,7 +498,7 @@ function api:Picker(txt, def, cb)
 	box.BackgroundColor3 = curCol
 	box.BorderSizePixel = 0
 	box.Text = ""
-	box.Parent = row
+	box.Parent = normal
 	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
 
 	box.MouseButton1Click:Connect(function()
@@ -392,6 +515,9 @@ function api:Picker(txt, def, cb)
 		box.BackgroundColor3 = curCol
 	end)
 
+	local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+	local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+	attachSettingBox(row, normal, txt, defD, onD)
 	place(row, 30)
 end
 
