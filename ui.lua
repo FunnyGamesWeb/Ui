@@ -17,7 +17,7 @@ local pad = 6
 local curY = topH + 8
 
 local m = Instance.new("Frame")
-m.Size = UDim2.new(0, W, 0, curY + 2)
+m.Size = UDim2.new(0, W, 0, curY + 8)
 m.Position = UDim2.new(0.4, 0, 0.25, 0)
 m.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
 m.BorderSizePixel = 0
@@ -41,7 +41,7 @@ topFix.BorderSizePixel = 0
 topFix.Parent = top
 
 local titleLbl = Instance.new("TextLabel")
-titleLbl.Size = UDim2.new(1, -topH - 12, 1, 0)
+titleLbl.Size = UDim2.new(1, -topH - 14, 1, 0)
 titleLbl.Position = UDim2.new(0, 10, 0, 0)
 titleLbl.BackgroundTransparency = 1
 titleLbl.Text = "Combat"
@@ -52,7 +52,7 @@ titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 titleLbl.Parent = top
 
 local minBtn = Instance.new("TextButton")
-minBtn.Name = "MinimizeRight"
+minBtn.Name = "MinRight"
 minBtn.Size = UDim2.new(0, topH, 1, 0)
 minBtn.Position = UDim2.new(1, -topH, 0, 0)
 minBtn.BackgroundTransparency = 1
@@ -60,7 +60,7 @@ minBtn.Text = "-"
 minBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
 minBtn.Font = Enum.Font.GothamBold
 minBtn.TextSize = 16
-minBtn.ZIndex = 5
+minBtn.ZIndex = 10
 minBtn.Parent = top
 
 local c = Instance.new("Frame")
@@ -76,7 +76,7 @@ local function syncSize()
 		minBtn.Text = "-"
 		topFix.Visible = true
 		c.Size = UDim2.new(1, -18, 0, math.max(0, curY - (topH + 8)))
-		m.Size = UDim2.new(0, W, 0, curY + 2)
+		m.Size = UDim2.new(0, W, 0, curY + 6)
 	else
 		c.Visible = false
 		minBtn.Text = "+"
@@ -340,7 +340,7 @@ function api:Slider(txt, minV, maxV, def, cb)
 		setVal(startVal, true)
 	end)
 
-	place(row, 32)
+	place(row, 34)
 end
 
 function api:Picker(txt, def, cb)
