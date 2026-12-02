@@ -53,27 +53,31 @@ titleLbl.Parent = top
 
 local minBtn = Instance.new("TextButton")
 minBtn.Name = "MinRight"
-minBtn.Size = UDim2.new(0, 24, 0, 24)
-minBtn.Position = UDim2.new(1, -28, 0.5, -12)
-minBtn.BackgroundTransparency = 1
+minBtn.Size = UDim2.new(0, 22, 0, 22)
+minBtn.Position = UDim2.new(1, -26, 0.5, -11)
+minBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 44)
+minBtn.BorderSizePixel = 0
 minBtn.Text = "-"
 minBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
 minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 16
+minBtn.TextSize = 15
 minBtn.ZIndex = 10
 minBtn.Parent = top
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
 
 local cfgBtn = Instance.new("TextButton")
 cfgBtn.Name = "SettingsRight"
-cfgBtn.Size = UDim2.new(0, 24, 0, 24)
-cfgBtn.Position = UDim2.new(1, -56, 0.5, -12)
-cfgBtn.BackgroundTransparency = 1
-cfgBtn.Text = "⚙"
-cfgBtn.TextColor3 = Color3.fromRGB(185, 185, 195)
+cfgBtn.Size = UDim2.new(0, 22, 0, 22)
+cfgBtn.Position = UDim2.new(1, -52, 0.5, -11)
+cfgBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 44)
+cfgBtn.BorderSizePixel = 0
+cfgBtn.Text = "S"
+cfgBtn.TextColor3 = Color3.fromRGB(210, 210, 220)
 cfgBtn.Font = Enum.Font.GothamBold
-cfgBtn.TextSize = 14
+cfgBtn.TextSize = 12
 cfgBtn.ZIndex = 10
 cfgBtn.Parent = top
+Instance.new("UICorner", cfgBtn).CornerRadius = UDim.new(0, 4)
 
 local c = Instance.new("Frame")
 c.Size = UDim2.new(1, -18, 0, 0)
@@ -101,7 +105,8 @@ local function syncSize()
 end
 
 local function refreshSettingsView()
-	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(95, 200, 130) or Color3.fromRGB(185, 185, 195)
+	cfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(38, 38, 44)
+	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(210, 210, 220)
 	for _, entry in ipairs(itemEntries) do
 		if entry.normal then entry.normal.Visible = not settingsMode end
 		if entry.setting then entry.setting.Visible = settingsMode end
