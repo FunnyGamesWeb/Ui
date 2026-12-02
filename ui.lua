@@ -26,14 +26,10 @@ m.Draggable = true
 m.Parent = g
 Instance.new("UICorner", m).CornerRadius = UDim.new(0, 6)
 
-local top = Instance.new("TextLabel")
+local top = Instance.new("Frame")
 top.Size = UDim2.new(1, 0, 0, topH)
 top.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 top.BorderSizePixel = 0
-top.Text = "Combat"
-top.TextColor3 = Color3.fromRGB(235, 235, 240)
-top.Font = Enum.Font.GothamBold
-top.TextSize = 13
 top.Parent = m
 Instance.new("UICorner", top).CornerRadius = UDim.new(0, 6)
 
@@ -44,22 +40,61 @@ topFix.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 topFix.BorderSizePixel = 0
 topFix.Parent = top
 
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, topH, 1, 0)
+minBtn.Position = UDim2.new(0, 0, 0, 0)
+minBtn.BackgroundTransparency = 1
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 16
+minBtn.Parent = top
+
+local titleLbl = Instance.new("TextLabel")
+titleLbl.Size = UDim2.new(1, -topH * 2, 1, 0)
+titleLbl.Position = UDim2.new(0, topH, 0, 0)
+titleLbl.BackgroundTransparency = 1
+titleLbl.Text = "Combat"
+titleLbl.TextColor3 = Color3.fromRGB(235, 235, 240)
+titleLbl.Font = Enum.Font.GothamBold
+titleLbl.TextSize = 13
+titleLbl.Parent = top
+
 local c = Instance.new("Frame")
 c.Size = UDim2.new(1, -18, 0, 0)
 c.Position = UDim2.new(0, 9, 0, topH + 8)
 c.BackgroundTransparency = 1
 c.Parent = m
 
+local open = true
+local function syncSize()
+	if open then
+		c.Visible = true
+		minBtn.Text = "-"
+		topFix.Visible = true
+		c.Size = UDim2.new(1, -18, 0, math.max(0, curY - (topH + 8)))
+		m.Size = UDim2.new(0, W, 0, curY + 2)
+	else
+		c.Visible = false
+		minBtn.Text = "+"
+		topFix.Visible = false
+		m.Size = UDim2.new(0, W, 0, topH)
+	end
+end
+
+minBtn.MouseButton1Click:Connect(function()
+	open = not open
+	syncSize()
+end)
+
 local function place(obj, h)
 	obj.Position = UDim2.new(0, 0, 0, curY - (topH + 8))
 	obj.Size = UDim2.new(1, 0, 0, h)
 	obj.Parent = c
 	curY += h + pad
-	c.Size = UDim2.new(1, -18, 0, curY - (topH + 8))
-	m.Size = UDim2.new(0, W, 0, curY + 2)
+	syncSize()
 end
 
--- Alte Session der UI stoppen und Reset-Hooks ausloesen
 local env = (type(getgenv) == "function") and getgenv() or _G
 if env.__MyUiResetHooks then
 	for _, fn in ipairs(env.__MyUiResetHooks) do
@@ -81,7 +116,7 @@ function api:OnReset(fn)
 end
 
 function api:SetTitle(txt)
-	top.Text = txt
+	titleLbl.Text = txt
 end
 
 function api:Section(txt)
@@ -176,10 +211,8 @@ function api:Toggle(txt, cb, def)
 		setState(not s, true)
 	end)
 
-	-- Beim Neuausfuehren Toggle auf Ausgangszustand zuruecksetzen und Callback mit false ausloesen
 	api:OnReset(function()
-		local resetTo = def and true or false
-		setState(resetTo, true)
+		setState(def and true or false, true)
 	end)
 
 	place(row, 26)
