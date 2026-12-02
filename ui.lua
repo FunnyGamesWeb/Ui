@@ -203,7 +203,7 @@ local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDe
 	table.insert(itemEntries, { normal = normalHolder, setting = boxRow })
 end
 
-local function buildContainerApi(parentFrame, addItemFn, baseApi)
+local function buildContainerApi(addItemFn)
 	local target = {}
 
 	function target:IsActive()
@@ -337,6 +337,72 @@ local function buildContainerApi(parentFrame, addItemFn, baseApi)
 		addItemFn(row, 26)
 	end
 
+	function target:BoxToggle(ph, defText, onToggle, onText, defState, delayCfg)
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+
+		local normal = Instance.new("Frame")
+		normal.Size = UDim2.new(1, 0, 1, 0)
+		normal.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+		normal.BorderSizePixel = 0
+		normal.Parent = row
+		Instance.new("UICorner", normal).CornerRadius = UDim.new(0, 4)
+
+		local box = Instance.new("TextBox")
+		box.Size = UDim2.new(1, -56, 1, 0)
+		box.Position = UDim2.new(0, 8, 0, 0)
+		box.BackgroundTransparency = 1
+		box.Text = defText or ""
+		box.PlaceholderText = ph or "..."
+		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 155)
+		box.TextColor3 = Color3.fromRGB(235, 235, 240)
+		box.Font = Enum.Font.GothamBold
+		box.TextSize = 12
+		box.TextXAlignment = Enum.TextXAlignment.Left
+		box.ClearTextOnFocus = false
+		box.Parent = normal
+
+		local sqToggle = Instance.new("TextButton")
+		sqToggle.Size = UDim2.new(0, 40, 0, 22)
+		sqToggle.Position = UDim2.new(1, -44, 0.5, -11)
+		sqToggle.BorderSizePixel = 0
+		sqToggle.Text = ""
+		sqToggle.Parent = normal
+		Instance.new("UICorner", sqToggle).CornerRadius = UDim.new(0, 4)
+
+		local knob = Instance.new("Frame")
+		knob.Size = UDim2.new(0, 14, 0, 16)
+		knob.BackgroundColor3 = Color3.fromRGB(245, 245, 248)
+		knob.BorderSizePixel = 0
+		knob.Parent = sqToggle
+		Instance.new("UICorner", knob).CornerRadius = UDim.new(0, 3)
+
+		local s = defState and true or false
+		local function setState(newState, fireCb)
+			s = newState and true or false
+			sqToggle.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(60, 60, 68)
+			knob.Position = s and UDim2.new(1, -17, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
+			if fireCb and target:IsActive() and onToggle then task.spawn(function() onToggle(s, box.Text) end) end
+		end
+		setState(s, false)
+
+		box.FocusLost:Connect(function()
+			if not target:IsActive() then return end
+			if onText then onText(box.Text, s) end
+		end)
+
+		sqToggle.MouseButton1Click:Connect(function()
+			if not target:IsActive() then return end
+			setState(not s, true)
+		end)
+		target:OnReset(function() setState(defState and true or false, true) end)
+
+		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
+		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
+		attachSettingBox(row, normal, ph or "BoxToggle", defD, onD)
+		addItemFn(row, 30)
+	end
+
 	function target:Slider(txt, minV, maxV, def, cb, delayCfg)
 		local row = Instance.new("Frame")
 		row.BackgroundTransparency = 1
@@ -348,6 +414,7 @@ local function buildContainerApi(parentFrame, addItemFn, baseApi)
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -48, 0, 18)
+		lbl.Position = UDim2.new(0, 0, 0, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.Text = txt
 		lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
@@ -417,7 +484,7 @@ local function buildContainerApi(parentFrame, addItemFn, baseApi)
 	return target
 end
 
-local api = buildContainerApi(c, function(obj, h)
+local api = buildContainerApi(function(obj, h)
 	obj.Size = UDim2.new(1, 0, 0, h)
 	obj.Parent = c
 	table.insert(rootBlocks, { type = "item", obj = obj, h = h })
@@ -480,7 +547,7 @@ function api:Tab(name, defaultOpen)
 
 	relayout()
 
-	return buildContainerApi(body, function(obj, h)
+	return buildContainerApi(function(obj, h)
 		obj.Size = UDim2.new(1, 0, 0, h)
 		obj.Parent = body
 		table.insert(block.children, { obj = obj, h = h })
