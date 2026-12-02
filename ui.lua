@@ -11,17 +11,19 @@ g.Parent = cg
 
 local topH = 28
 local pad = 5
-local totalH = topH + 6
+local curY = topH + 6
 
-local m = Instance.new("Frame", g)
-m.Size = UDim2.new(0, 220, 0, totalH)
+local m = Instance.new("Frame")
+m.Name = "Main"
+m.Size = UDim2.new(0, 220, 0, topH + 6)
 m.Position = UDim2.new(0.4, 0, 0.25, 0)
 m.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 m.Active = true
 m.Draggable = true
+m.Parent = g
 Instance.new("UICorner", m).CornerRadius = UDim.new(0, 6)
 
-local top = Instance.new("TextLabel", m)
+local top = Instance.new("TextLabel")
 top.Size = UDim2.new(1, 0, 0, topH)
 top.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
 top.Text = "  My UI"
@@ -29,30 +31,33 @@ top.TextColor3 = Color3.new(1, 1, 1)
 top.Font = Enum.Font.GothamBold
 top.TextSize = 13
 top.TextXAlignment = Enum.TextXAlignment.Left
+top.Parent = m
 Instance.new("UICorner", top).CornerRadius = UDim.new(0, 6)
 
-local min = Instance.new("TextButton", top)
+local min = Instance.new("TextButton")
 min.Size = UDim2.new(0, topH, 1, 0)
 min.Position = UDim2.new(1, -topH, 0, 0)
 min.BackgroundTransparency = 1
 min.Text = "-"
 min.TextColor3 = Color3.new(1, 1, 1)
 min.TextSize = 16
+min.Parent = top
 
-local c = Instance.new("Frame", m)
+local c = Instance.new("Frame")
 c.Size = UDim2.new(1, -12, 0, 0)
 c.Position = UDim2.new(0, 6, 0, topH + 6)
 c.BackgroundTransparency = 1
-
-local lay = Instance.new("UIListLayout", c)
-lay.Padding = UDim.new(0, pad)
+c.Parent = m
 
 local open = true
-local function addHeight(h)
-	totalH += h + pad
-	c.Size = UDim2.new(1, -12, 0, totalH - topH - 6)
+local function place(obj, h)
+	obj.Position = UDim2.new(0, 0, 0, curY - (topH + 6))
+	obj.Size = UDim2.new(1, 0, 0, h)
+	obj.Parent = c
+	curY += h + pad
+	c.Size = UDim2.new(1, -12, 0, curY - (topH + 6))
 	if open then
-		m.Size = UDim2.new(0, 220, 0, totalH)
+		m.Size = UDim2.new(0, 220, 0, curY + 1)
 	end
 end
 
@@ -60,14 +65,13 @@ min.MouseButton1Click:Connect(function()
 	open = not open
 	c.Visible = open
 	min.Text = open and "-" or "+"
-	m.Size = open and UDim2.new(0, 220, 0, totalH) or UDim2.new(0, 220, 0, topH)
+	m.Size = open and UDim2.new(0, 220, 0, curY + 1) or UDim2.new(0, 220, 0, topH)
 end)
 
 local api = {}
 
 function api:Button(txt, cb)
-	local b = Instance.new("TextButton", c)
-	b.Size = UDim2.new(1, 0, 0, 30)
+	local b = Instance.new("TextButton")
 	b.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
 	b.Text = txt
 	b.TextColor3 = Color3.new(1, 1, 1)
@@ -75,12 +79,11 @@ function api:Button(txt, cb)
 	b.TextSize = 12
 	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 4)
 	b.MouseButton1Click:Connect(function() task.spawn(cb) end)
-	addHeight(30)
+	place(b, 30)
 end
 
 function api:Toggle(txt, cb)
-	local b = Instance.new("TextButton", c)
-	b.Size = UDim2.new(1, 0, 0, 30)
+	local b = Instance.new("TextButton")
 	b.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
 	b.Text = txt .. ": OFF"
 	b.TextColor3 = Color3.new(1, 1, 1)
@@ -94,12 +97,11 @@ function api:Toggle(txt, cb)
 		b.BackgroundColor3 = s and Color3.fromRGB(45, 160, 85) or Color3.fromRGB(40, 40, 48)
 		task.spawn(function() cb(s) end)
 	end)
-	addHeight(30)
+	place(b, 30)
 end
 
 function api:Box(ph, def, cb)
-	local box = Instance.new("TextBox", c)
-	box.Size = UDim2.new(1, 0, 0, 30)
+	local box = Instance.new("TextBox")
 	box.BackgroundColor3 = Color3.fromRGB(32, 32, 38)
 	box.Text = def or ""
 	box.PlaceholderText = ph or ""
@@ -108,16 +110,15 @@ function api:Box(ph, def, cb)
 	box.TextSize = 12
 	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
 	box.FocusLost:Connect(function() cb(box.Text) end)
-	addHeight(30)
+	place(box, 30)
 end
 
 function api:Slider(txt, minV, maxV, def, cb)
-	local f = Instance.new("Frame", c)
-	f.Size = UDim2.new(1, 0, 0, 36)
+	local f = Instance.new("Frame")
 	f.BackgroundColor3 = Color3.fromRGB(36, 36, 44)
 	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 4)
 
-	local lbl = Instance.new("TextLabel", f)
+	local lbl = Instance.new("TextLabel")
 	lbl.Size = UDim2.new(1, -10, 0, 18)
 	lbl.Position = UDim2.new(0, 5, 0, 0)
 	lbl.BackgroundTransparency = 1
@@ -125,16 +126,19 @@ function api:Slider(txt, minV, maxV, def, cb)
 	lbl.Font = Enum.Font.Gotham
 	lbl.TextSize = 11
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = f
 
-	local bar = Instance.new("TextButton", f)
+	local bar = Instance.new("TextButton")
 	bar.Size = UDim2.new(1, -10, 0, 8)
 	bar.Position = UDim2.new(0, 5, 0, 22)
 	bar.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
 	bar.Text = ""
+	bar.Parent = f
 	Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
 
-	local fill = Instance.new("Frame", bar)
+	local fill = Instance.new("Frame")
 	fill.BackgroundColor3 = Color3.fromRGB(45, 160, 85)
+	fill.Parent = bar
 	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
 
 	local uis = game:GetService("UserInputService")
@@ -163,7 +167,7 @@ function api:Slider(txt, minV, maxV, def, cb)
 			setVal(minV + (maxV - minV) * pct)
 		end
 	end)
-	addHeight(36)
+	place(f, 36)
 end
 
 return api
