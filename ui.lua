@@ -4,20 +4,23 @@ if not pcall(function() return cg:GetChildren() end) then
 end
 if cg:FindFirstChild("MyShortUI") then cg.MyShortUI:Destroy() end
 
+local uis = game:GetService("UserInputService")
 local g = Instance.new("ScreenGui")
 g.Name = "MyShortUI"
 g.ResetOnSpawn = false
+g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 g.Parent = cg
 
-local topH = 28
-local pad = 5
-local curY = topH + 6
+local W = 216
+local topH = 30
+local pad = 6
+local curY = topH + 8
 
 local m = Instance.new("Frame")
-m.Name = "Main"
-m.Size = UDim2.new(0, 220, 0, topH + 6)
+m.Size = UDim2.new(0, W, 0, curY + 2)
 m.Position = UDim2.new(0.4, 0, 0.25, 0)
-m.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+m.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
+m.BorderSizePixel = 0
 m.Active = true
 m.Draggable = true
 m.Parent = g
@@ -25,137 +28,216 @@ Instance.new("UICorner", m).CornerRadius = UDim.new(0, 6)
 
 local top = Instance.new("TextLabel")
 top.Size = UDim2.new(1, 0, 0, topH)
-top.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
-top.Text = "  My UI"
-top.TextColor3 = Color3.new(1, 1, 1)
+top.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+top.BorderSizePixel = 0
+top.Text = "Combat"
+top.TextColor3 = Color3.fromRGB(235, 235, 240)
 top.Font = Enum.Font.GothamBold
 top.TextSize = 13
-top.TextXAlignment = Enum.TextXAlignment.Left
 top.Parent = m
 Instance.new("UICorner", top).CornerRadius = UDim.new(0, 6)
 
-local min = Instance.new("TextButton")
-min.Size = UDim2.new(0, topH, 1, 0)
-min.Position = UDim2.new(1, -topH, 0, 0)
-min.BackgroundTransparency = 1
-min.Text = "-"
-min.TextColor3 = Color3.new(1, 1, 1)
-min.TextSize = 16
-min.Parent = top
+local topFix = Instance.new("Frame")
+topFix.Size = UDim2.new(1, 0, 0, 8)
+topFix.Position = UDim2.new(0, 0, 1, -8)
+topFix.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
+topFix.BorderSizePixel = 0
+topFix.Parent = top
 
 local c = Instance.new("Frame")
-c.Size = UDim2.new(1, -12, 0, 0)
-c.Position = UDim2.new(0, 6, 0, topH + 6)
+c.Size = UDim2.new(1, -18, 0, 0)
+c.Position = UDim2.new(0, 9, 0, topH + 8)
 c.BackgroundTransparency = 1
 c.Parent = m
 
-local open = true
 local function place(obj, h)
-	obj.Position = UDim2.new(0, 0, 0, curY - (topH + 6))
+	obj.Position = UDim2.new(0, 0, 0, curY - (topH + 8))
 	obj.Size = UDim2.new(1, 0, 0, h)
 	obj.Parent = c
 	curY += h + pad
-	c.Size = UDim2.new(1, -12, 0, curY - (topH + 6))
-	if open then
-		m.Size = UDim2.new(0, 220, 0, curY + 1)
-	end
+	c.Size = UDim2.new(1, -18, 0, curY - (topH + 8))
+	m.Size = UDim2.new(0, W, 0, curY + 2)
 end
-
-min.MouseButton1Click:Connect(function()
-	open = not open
-	c.Visible = open
-	min.Text = open and "-" or "+"
-	m.Size = open and UDim2.new(0, 220, 0, curY + 1) or UDim2.new(0, 220, 0, topH)
-end)
 
 local api = {}
 
+function api:SetTitle(txt)
+	top.Text = txt
+end
+
+function api:Section(txt)
+	local lbl = Instance.new("TextLabel")
+	lbl.BackgroundTransparency = 1
+	lbl.Text = txt
+	lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 12
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	place(lbl, 18)
+end
+
 function api:Button(txt, cb)
 	local b = Instance.new("TextButton")
-	b.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+	b.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+	b.BorderSizePixel = 0
 	b.Text = txt
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.Font = Enum.Font.Gotham
+	b.TextColor3 = Color3.fromRGB(220, 220, 225)
+	b.Font = Enum.Font.GothamBold
 	b.TextSize = 12
 	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 4)
 	b.MouseButton1Click:Connect(function() task.spawn(cb) end)
-	place(b, 30)
-end
-
-function api:Toggle(txt, cb)
-	local b = Instance.new("TextButton")
-	b.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
-	b.Text = txt .. ": OFF"
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.Font = Enum.Font.Gotham
-	b.TextSize = 12
-	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 4)
-	local s = false
-	b.MouseButton1Click:Connect(function()
-		s = not s
-		b.Text = txt .. (s and ": ON" or ": OFF")
-		b.BackgroundColor3 = s and Color3.fromRGB(45, 160, 85) or Color3.fromRGB(40, 40, 48)
-		task.spawn(function() cb(s) end)
-	end)
-	place(b, 30)
+	place(b, 28)
 end
 
 function api:Box(ph, def, cb)
 	local box = Instance.new("TextBox")
-	box.BackgroundColor3 = Color3.fromRGB(32, 32, 38)
+	box.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+	box.BorderSizePixel = 0
 	box.Text = def or ""
-	box.PlaceholderText = ph or ""
-	box.TextColor3 = Color3.new(1, 1, 1)
-	box.Font = Enum.Font.Gotham
+	box.PlaceholderText = ph or "TextBox"
+	box.PlaceholderColor3 = Color3.fromRGB(150, 150, 158)
+	box.TextColor3 = Color3.fromRGB(220, 220, 225)
+	box.Font = Enum.Font.GothamBold
 	box.TextSize = 12
+	box.ClearTextOnFocus = false
 	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
 	box.FocusLost:Connect(function() cb(box.Text) end)
-	place(box, 30)
+	place(box, 28)
+end
+
+function api:Toggle(txt, cb, def)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -50, 1, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.Text = txt
+	lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 12
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = row
+
+	local pill = Instance.new("TextButton")
+	pill.Size = UDim2.new(0, 40, 0, 20)
+	pill.Position = UDim2.new(1, -40, 0.5, -10)
+	pill.BorderSizePixel = 0
+	pill.Text = ""
+	pill.Parent = row
+	Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
+
+	local knob = Instance.new("Frame")
+	knob.Size = UDim2.new(0, 14, 0, 14)
+	knob.BackgroundColor3 = Color3.fromRGB(245, 245, 248)
+	knob.BorderSizePixel = 0
+	knob.Parent = pill
+	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+	local s = def and true or false
+	local function applyState(silent)
+		pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(56, 56, 62)
+		knob.Position = s and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7)
+		if not silent then task.spawn(function() cb(s) end) end
+	end
+	applyState(true)
+
+	pill.MouseButton1Click:Connect(function()
+		s = not s
+		applyState(false)
+	end)
+	place(row, 26)
+end
+
+function api:Dropdown(items, cb, def)
+	local idx = 1
+	if def and table.find(items, def) then
+		idx = table.find(items, def)
+	end
+
+	local btn = Instance.new("TextButton")
+	btn.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+	btn.BorderSizePixel = 0
+	btn.Text = items[idx] or ""
+	btn.TextColor3 = Color3.fromRGB(220, 220, 225)
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 12
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+
+	local arrow = Instance.new("TextLabel")
+	arrow.Size = UDim2.new(0, 20, 1, 0)
+	arrow.Position = UDim2.new(1, -22, 0, 0)
+	arrow.BackgroundTransparency = 1
+	arrow.Text = ">"
+	arrow.TextColor3 = Color3.fromRGB(210, 210, 218)
+	arrow.Font = Enum.Font.GothamBold
+	arrow.TextSize = 13
+	arrow.Parent = btn
+
+	btn.MouseButton1Click:Connect(function()
+		if #items == 0 then return end
+		idx = (idx % #items) + 1
+		btn.Text = items[idx]
+		task.spawn(function() cb(items[idx]) end)
+	end)
+	place(btn, 28)
 end
 
 function api:Slider(txt, minV, maxV, def, cb)
-	local f = Instance.new("Frame")
-	f.BackgroundColor3 = Color3.fromRGB(36, 36, 44)
-	Instance.new("UICorner", f).CornerRadius = UDim.new(0, 4)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
 
 	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, -10, 0, 18)
-	lbl.Position = UDim2.new(0, 5, 0, 0)
+	lbl.Size = UDim2.new(1, -48, 0, 18)
+	lbl.Position = UDim2.new(0, 0, 0, 0)
 	lbl.BackgroundTransparency = 1
-	lbl.TextColor3 = Color3.new(1, 1, 1)
-	lbl.Font = Enum.Font.Gotham
-	lbl.TextSize = 11
+	lbl.Text = txt
+	lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 12
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Parent = f
+	lbl.Parent = row
 
-	local bar = Instance.new("TextButton")
-	bar.Size = UDim2.new(1, -10, 0, 8)
-	bar.Position = UDim2.new(0, 5, 0, 22)
-	bar.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
-	bar.Text = ""
-	bar.Parent = f
-	Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+	local badge = Instance.new("TextLabel")
+	badge.Size = UDim2.new(0, 42, 0, 18)
+	badge.Position = UDim2.new(1, -42, 0, 0)
+	badge.BackgroundColor3 = Color3.fromRGB(43, 43, 48)
+	badge.BorderSizePixel = 0
+	badge.TextColor3 = Color3.fromRGB(220, 220, 225)
+	badge.Font = Enum.Font.GothamBold
+	badge.TextSize = 11
+	badge.Parent = row
+	Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 4)
+
+	local track = Instance.new("TextButton")
+	track.Size = UDim2.new(1, 0, 0, 4)
+	track.Position = UDim2.new(0, 0, 0, 25)
+	track.BackgroundColor3 = Color3.fromRGB(52, 52, 58)
+	track.BorderSizePixel = 0
+	track.Text = ""
+	track.Parent = row
+	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
 
 	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = Color3.fromRGB(45, 160, 85)
-	fill.Parent = bar
+	fill.Size = UDim2.new(0, 0, 1, 0)
+	fill.BackgroundColor3 = Color3.fromRGB(235, 235, 240)
+	fill.BorderSizePixel = 0
+	fill.Parent = track
 	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
 
-	local uis = game:GetService("UserInputService")
 	local val = math.clamp(def or minV, minV, maxV)
 	local drag = false
 
 	local function setVal(v)
 		val = math.clamp(math.round(v), minV, maxV)
-		local pct = (val - minV) / math.max(1, (maxV - minV))
-		fill.Size = UDim2.new(pct, 0, 1, 0)
-		lbl.Text = txt .. ": " .. tostring(val)
+		local span = math.max(1, maxV - minV)
+		fill.Size = UDim2.new((val - minV) / span, 0, 1, 0)
+		badge.Text = tostring(val)
 		task.spawn(function() cb(val) end)
 	end
-
 	setVal(val)
 
-	bar.MouseButton1Down:Connect(function() drag = true end)
+	track.MouseButton1Down:Connect(function() drag = true end)
 	uis.InputEnded:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
 			drag = false
@@ -163,11 +245,54 @@ function api:Slider(txt, minV, maxV, def, cb)
 	end)
 	uis.InputChanged:Connect(function(inp)
 		if drag and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
-			local pct = math.clamp((inp.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+			local pct = math.clamp((inp.Position.X - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
 			setVal(minV + (maxV - minV) * pct)
 		end
 	end)
-	place(f, 36)
+	place(row, 32)
+end
+
+function api:Picker(txt, def, cb)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -36, 1, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.Text = txt
+	lbl.TextColor3 = Color3.fromRGB(225, 225, 230)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 12
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Parent = row
+
+	local palette = {
+		Color3.fromRGB(255, 255, 255),
+		Color3.fromRGB(235, 70, 70),
+		Color3.fromRGB(70, 195, 115),
+		Color3.fromRGB(75, 145, 255),
+		Color3.fromRGB(245, 195, 65),
+		Color3.fromRGB(185, 95, 245)
+	}
+	local idx = 1
+	local curCol = def or palette[1]
+
+	local box = Instance.new("TextButton")
+	box.Size = UDim2.new(0, 26, 0, 26)
+	box.Position = UDim2.new(1, -26, 0.5, -13)
+	box.BackgroundColor3 = curCol
+	box.BorderSizePixel = 0
+	box.Text = ""
+	box.Parent = row
+	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+
+	box.MouseButton1Click:Connect(function()
+		idx = (idx % #palette) + 1
+		curCol = palette[idx]
+		box.BackgroundColor3 = curCol
+		task.spawn(function() cb(curCol) end)
+	end)
+	place(row, 30)
 end
 
 return api
