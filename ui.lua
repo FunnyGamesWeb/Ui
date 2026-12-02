@@ -613,7 +613,14 @@ local function buildContainerApi(addItemFn)
 		target:Loop(txt, delay, function()
 			if #points == 0 then return end
 			local hrp = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-			if hrp then hrp.CFrame = CFrame.new(points[idx]) end
+			local pt = points[idx]
+			if hrp and pt then
+				if typeof(pt) == "CFrame" then
+					hrp.CFrame = pt
+				elseif typeof(pt) == "Vector3" then
+					hrp.CFrame = CFrame.new(pt)
+				end
+			end
 			idx = (idx % #points) + 1
 		end)
 	end
