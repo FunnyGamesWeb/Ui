@@ -5,6 +5,8 @@ end
 if cg:FindFirstChild("MyShortUI") then cg.MyShortUI:Destroy() end
 
 local uis = game:GetService("UserInputService")
+local lp = game:GetService("Players").LocalPlayer
+
 local g = Instance.new("ScreenGui")
 g.Name = "MyShortUI"
 g.ResetOnSpawn = false
@@ -134,16 +136,9 @@ local function refreshSettingsView()
 	end
 end
 
-minBtn.MouseButton1Click:Connect(function()
-	open = not open
-	relayout()
-end)
-
+minBtn.MouseButton1Click:Connect(function() open = not open relayout() end)
 cfgBtn.MouseButton1Click:Connect(function()
-	if not open then
-		open = true
-		relayout()
-	end
+	if not open then open = true relayout() end
 	settingsMode = not settingsMode
 	refreshSettingsView()
 end)
@@ -254,7 +249,6 @@ local function buildContainerApi(addItemFn)
 		addItemFn(row, 24)
 	end
 
-	-- Version 1: Normale TextBox wie bisher
 	function target:Box(ph, def, cb, delayCfg)
 		local row = Instance.new("Frame")
 		row.BackgroundTransparency = 1
@@ -283,7 +277,6 @@ local function buildContainerApi(addItemFn)
 		addItemFn(row, 24)
 	end
 
-	-- Version 2: TextBox mit Toggle-Button rechts (gleicher grüner Switch + Knob wie Toggle)
 	function target:BoxToggle(ph, defText, onToggle, onText, defState, delayCfg)
 		local row = Instance.new("Frame")
 		row.BackgroundTransparency = 1
@@ -350,6 +343,7 @@ local function buildContainerApi(addItemFn)
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, normal, ph or "BoxToggle", defD, onD)
 		addItemFn(row, 24)
+		return box
 	end
 
 	function target:Toggle(txt, cb, def, delayCfg)
@@ -409,9 +403,7 @@ local function buildContainerApi(addItemFn)
 
 	function target:Dropdown(items, cb, def, delayCfg)
 		local startIdx = 1
-		if def and table.find(items, def) then
-			startIdx = table.find(items, def)
-		end
+		if def and table.find(items, def) then startIdx = table.find(items, def) end
 		local idx = startIdx
 
 		local row = Instance.new("Frame")
@@ -444,10 +436,7 @@ local function buildContainerApi(addItemFn)
 			btn.Text = items[idx]
 			task.spawn(function() cb(items[idx]) end)
 		end)
-		target:OnReset(function()
-			idx = startIdx
-			btn.Text = items[idx] or ""
-		end)
+		target:OnReset(function() idx = startIdx btn.Text = items[idx] or "" end)
 
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
@@ -466,7 +455,6 @@ local function buildContainerApi(addItemFn)
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -36, 0, 16)
-		lbl.Position = UDim2.new(0, 0, 0, 0)
 		lbl.BackgroundTransparency = 1
 		lbl.Text = txt
 		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
@@ -550,15 +538,10 @@ local function buildContainerApi(addItemFn)
 		lbl.Parent = normal
 
 		local palette = {
-			Color3.fromRGB(255, 255, 255),
-			Color3.fromRGB(235, 70, 70),
-			Color3.fromRGB(70, 195, 115),
-			Color3.fromRGB(75, 145, 255),
-			Color3.fromRGB(245, 195, 65),
-			Color3.fromRGB(185, 95, 245)
+			Color3.fromRGB(255, 255, 255), Color3.fromRGB(235, 70, 70), Color3.fromRGB(70, 195, 115),
+			Color3.fromRGB(75, 145, 255), Color3.fromRGB(245, 195, 65), Color3.fromRGB(185, 95, 245)
 		}
-		local idx = 1
-		local startCol = def or palette[1]
+		local idx, startCol = 1, def or palette[1]
 		local curCol = startCol
 
 		local box = Instance.new("TextButton")
@@ -577,16 +560,83 @@ local function buildContainerApi(addItemFn)
 			box.BackgroundColor3 = curCol
 			task.spawn(function() cb(curCol) end)
 		end)
-		target:OnReset(function()
-			idx = 1
-			curCol = startCol
-			box.BackgroundColor3 = curCol
-		end)
+		target:OnReset(function() idx = 1 curCol = startCol box.BackgroundColor3 = curCol end)
 
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
 		attachSettingBox(row, normal, txt, defD, onD)
 		addItemFn(row, 20)
+	end
+
+	-- Eingebaute Kurz-Helfer für saubere Hauptskripte
+	function target:Loop(txt, delay, fn)
+		local active, waitTime, runId = false, delay or 0.5, 0
+		target:Toggle(txt, function(v)
+			active = v
+			runId += 1
+			local cur = runId
+			if active then
+				task.spawn(function()
+					while active and cur == runId and target:IsActive() do
+						fn()
+						task.wait(waitTime)
+					end
+				end)
+			end
+		end, false, { default = waitTime, onChange = function(v) waitTime = v end })
+	end
+
+	function target:BoxLoop(ph, defText, delay, fn)
+		local active, waitTime, runId, curText = false, delay or 0.5, 0, defText or ""
+		target:BoxToggle(ph, curText,
+			function(v, txt)
+				if txt ~= "" then curText = txt end
+				active = v
+				runId += 1
+				local cur = runId
+				if active then
+					task.spawn(function()
+						while active and cur == runId and target:IsActive() do
+							fn(curText)
+							task.wait(waitTime)
+						end
+					end)
+				end
+			end,
+			function(txt) if txt ~= "" then curText = txt end end,
+			false,
+			{ default = waitTime, onChange = function(v) waitTime = v end }
+		)
+	end
+
+	function target:Waypoints(txt, delay, points)
+		local idx = 1
+		target:Loop(txt, delay, function()
+			if #points == 0 then return end
+			local hrp = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+			if hrp then hrp.CFrame = CFrame.new(points[idx]) end
+			idx = (idx % #points) + 1
+		end)
+	end
+
+	function target:WalkSpeed(txt, minV, maxV, def)
+		local spd = def or minV
+		local function apply(char)
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if hum then hum.WalkSpeed = spd end
+		end
+		target:Slider(txt, minV, maxV, spd, function(v)
+			spd = v
+			apply(lp.Character)
+		end)
+		local conn = lp.CharacterAdded:Connect(function(char)
+			if target:IsActive() then
+				char:WaitForChild("Humanoid").WalkSpeed = spd
+			end
+		end)
+		target:OnReset(function()
+			if conn then conn:Disconnect() end
+		end)
 	end
 
 	return target
