@@ -40,16 +40,6 @@ topFix.BackgroundColor3 = Color3.fromRGB(16, 16, 19)
 topFix.BorderSizePixel = 0
 topFix.Parent = top
 
-local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, topH, 1, 0)
-minBtn.Position = UDim2.new(0, 0, 0, 0)
-minBtn.BackgroundTransparency = 1
-minBtn.Text = "-"
-minBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
-minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 16
-minBtn.Parent = top
-
 local titleLbl = Instance.new("TextLabel")
 titleLbl.Size = UDim2.new(1, -topH * 2, 1, 0)
 titleLbl.Position = UDim2.new(0, topH, 0, 0)
@@ -59,6 +49,16 @@ titleLbl.TextColor3 = Color3.fromRGB(235, 235, 240)
 titleLbl.Font = Enum.Font.GothamBold
 titleLbl.TextSize = 13
 titleLbl.Parent = top
+
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, topH, 1, 0)
+minBtn.Position = UDim2.new(1, -topH, 0, 0)
+minBtn.BackgroundTransparency = 1
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 16
+minBtn.Parent = top
 
 local c = Instance.new("Frame")
 c.Size = UDim2.new(1, -18, 0, 0)
