@@ -22,14 +22,14 @@ g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 g.Parent = cg
 
 -- =========================================================
--- 1. KLEINES GUI (DEIN ORIGINAL-DESIGN UNVERÄNDERT)
+-- 1. KLEINES GUI (SCHWARZ + GRAUE ELEMENTE WIE IM SCREENSHOT)
 -- =========================================================
 local W, topH, pad = 216, 28, 5
 
 local m = Instance.new("Frame")
 m.Size = UDim2.new(0, W, 0, topH + 12)
 m.Position = UDim2.new(0.25, 0, 0.35, 0)
-m.BackgroundColor3 = Color3.fromRGB(26, 26, 28)
+m.BackgroundColor3 = Color3.fromRGB(16, 16, 17)
 m.BorderSizePixel = 0
 m.Active = true
 m.Draggable = true
@@ -38,7 +38,7 @@ Instance.new("UICorner", m).CornerRadius = UDim.new(0, 4)
 
 local top = Instance.new("Frame")
 top.Size = UDim2.new(1, 0, 0, topH)
-top.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
+top.BackgroundColor3 = Color3.fromRGB(12, 12, 13)
 top.BorderSizePixel = 0
 top.Parent = m
 Instance.new("UICorner", top).CornerRadius = UDim.new(0, 4)
@@ -46,7 +46,7 @@ Instance.new("UICorner", top).CornerRadius = UDim.new(0, 4)
 local topFix = Instance.new("Frame")
 topFix.Size = UDim2.new(1, 0, 0, 6)
 topFix.Position = UDim2.new(0, 0, 1, -6)
-topFix.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
+topFix.BackgroundColor3 = Color3.fromRGB(12, 12, 13)
 topFix.BorderSizePixel = 0
 topFix.Parent = top
 
@@ -64,10 +64,10 @@ titleLbl.Parent = top
 local cfgBtn = Instance.new("TextButton")
 cfgBtn.Size = UDim2.new(0, 20, 0, 20)
 cfgBtn.Position = UDim2.new(1, -44, 0.5, -10)
-cfgBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+cfgBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 41)
 cfgBtn.BorderSizePixel = 0
 cfgBtn.Text = "S"
-cfgBtn.TextColor3 = Color3.fromRGB(190, 190, 198)
+cfgBtn.TextColor3 = Color3.fromRGB(195, 195, 202)
 cfgBtn.Font = Enum.Font.GothamBold
 cfgBtn.TextSize = 11
 cfgBtn.ZIndex = 10
@@ -77,7 +77,7 @@ Instance.new("UICorner", cfgBtn).CornerRadius = UDim.new(0, 3)
 local minBtn = Instance.new("TextButton")
 minBtn.Size = UDim2.new(0, 20, 0, 20)
 minBtn.Position = UDim2.new(1, -22, 0.5, -10)
-minBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+minBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 41)
 minBtn.BorderSizePixel = 0
 minBtn.Text = "-"
 minBtn.TextColor3 = Color3.fromRGB(220, 220, 226)
@@ -138,11 +138,11 @@ local function relayout()
 	end
 end
 
-local refreshBigView -- wird unten definiert
+local refreshBigView
 
 local function refreshSettingsView()
-	cfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(36, 36, 40)
-	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 198)
+	cfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(92, 92, 98) or Color3.fromRGB(38, 38, 41)
+	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(195, 195, 202)
 	for _, entry in ipairs(itemEntries) do
 		if entry.normal then entry.normal.Visible = not settingsMode end
 		if entry.setting then entry.setting.Visible = settingsMode end
@@ -160,7 +160,7 @@ end)
 local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDelayChange)
 	local boxRow = Instance.new("Frame")
 	boxRow.Size = UDim2.new(1, 0, 1, 0)
-	boxRow.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+	boxRow.BackgroundColor3 = Color3.fromRGB(32, 32, 35)
 	boxRow.BorderSizePixel = 0
 	boxRow.Visible = false
 	boxRow.Parent = row
@@ -180,7 +180,7 @@ local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDe
 	local inp = Instance.new("TextBox")
 	inp.Size = UDim2.new(0, 48, 0, 18)
 	inp.Position = UDim2.new(1, -52, 0.5, -9)
-	inp.BackgroundColor3 = Color3.fromRGB(22, 22, 25)
+	inp.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
 	inp.BorderSizePixel = 0
 	inp.Text = tostring(defaultDelay or 0.5)
 	inp.TextColor3 = Color3.fromRGB(240, 240, 244)
@@ -205,7 +205,7 @@ local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDe
 end
 
 -- =========================================================
--- 2. GROSSES GUI (WIND-STIL, OBEN IN DER MITTE, DEIN DESIGN)
+-- 2. GROSSES GUI (WIND-STIL, OBEN IN DER MITTE)
 -- =========================================================
 local bigW, bigH, bigTopH = 540, 360, 32
 local bigCenterX = UDim2.new(0.5, -math.floor(bigW / 2), 0, 24)
@@ -215,7 +215,7 @@ local bm = Instance.new("Frame")
 bm.Name = "BigUI"
 bm.Size = UDim2.new(0, bigW, 0, bigH)
 bm.Position = bigCenterX
-bm.BackgroundColor3 = Color3.fromRGB(26, 26, 28)
+bm.BackgroundColor3 = Color3.fromRGB(16, 16, 17)
 bm.BorderSizePixel = 0
 bm.Active = true
 bm.Draggable = true
@@ -225,7 +225,7 @@ Instance.new("UICorner", bm).CornerRadius = UDim.new(0, 6)
 
 local bTop = Instance.new("Frame")
 bTop.Size = UDim2.new(1, 0, 0, bigTopH)
-bTop.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
+bTop.BackgroundColor3 = Color3.fromRGB(12, 12, 13)
 bTop.BorderSizePixel = 0
 bTop.Parent = bm
 Instance.new("UICorner", bTop).CornerRadius = UDim.new(0, 6)
@@ -233,7 +233,7 @@ Instance.new("UICorner", bTop).CornerRadius = UDim.new(0, 6)
 local bTopFix = Instance.new("Frame")
 bTopFix.Size = UDim2.new(1, 0, 0, 6)
 bTopFix.Position = UDim2.new(0, 0, 1, -6)
-bTopFix.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
+bTopFix.BackgroundColor3 = Color3.fromRGB(12, 12, 13)
 bTopFix.BorderSizePixel = 0
 bTopFix.Parent = bTop
 
@@ -251,10 +251,10 @@ bTitle.Parent = bTop
 local bCfgBtn = Instance.new("TextButton")
 bCfgBtn.Size = UDim2.new(0, 22, 0, 22)
 bCfgBtn.Position = UDim2.new(1, -74, 0.5, -11)
-bCfgBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+bCfgBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 41)
 bCfgBtn.BorderSizePixel = 0
 bCfgBtn.Text = "S"
-bCfgBtn.TextColor3 = Color3.fromRGB(190, 190, 198)
+bCfgBtn.TextColor3 = Color3.fromRGB(195, 195, 202)
 bCfgBtn.Font = Enum.Font.GothamBold
 bCfgBtn.TextSize = 11
 bCfgBtn.ZIndex = 10
@@ -264,7 +264,7 @@ Instance.new("UICorner", bCfgBtn).CornerRadius = UDim.new(0, 4)
 local bMinBtn = Instance.new("TextButton")
 bMinBtn.Size = UDim2.new(0, 22, 0, 22)
 bMinBtn.Position = UDim2.new(1, -49, 0.5, -11)
-bMinBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+bMinBtn.BackgroundColor3 = Color3.fromRGB(38, 38, 41)
 bMinBtn.BorderSizePixel = 0
 bMinBtn.Text = "-"
 bMinBtn.TextColor3 = Color3.fromRGB(220, 220, 226)
@@ -296,7 +296,7 @@ bBody.Parent = bm
 local bSide = Instance.new("ScrollingFrame")
 bSide.Size = UDim2.new(0, 145, 1, -12)
 bSide.Position = UDim2.new(0, 8, 0, 6)
-bSide.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+bSide.BackgroundColor3 = Color3.fromRGB(14, 14, 15)
 bSide.BorderSizePixel = 0
 bSide.ScrollBarThickness = 2
 bSide.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -334,7 +334,7 @@ local function selectBigTab(tabEntry)
 	activeBigTab = tabEntry
 	for _, t in ipairs(bigTabs) do
 		local isSel = (t == tabEntry)
-		t.btn.BackgroundColor3 = isSel and Color3.fromRGB(48, 48, 54) or Color3.fromRGB(32, 32, 36)
+		t.btn.BackgroundColor3 = isSel and Color3.fromRGB(58, 58, 63) or Color3.fromRGB(34, 34, 37)
 		t.btn.TextColor3 = isSel and Color3.fromRGB(240, 240, 244) or Color3.fromRGB(175, 175, 182)
 		t.scroll.Visible = isSel
 	end
@@ -364,8 +364,8 @@ bCfgBtn.MouseButton1Click:Connect(function()
 end)
 
 refreshBigView = function()
-	bCfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(36, 36, 40)
-	bCfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 198)
+	bCfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(92, 92, 98) or Color3.fromRGB(38, 38, 41)
+	bCfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(195, 195, 202)
 	for _, d in ipairs(bigDelayBoxes) do
 		if d.normal then d.normal.Visible = not settingsMode end
 		if d.setting then d.setting.Visible = settingsMode end
@@ -375,7 +375,7 @@ end
 local function attachBigDelayBox(parentHolder, normalFrame, labelText, defaultDelay, onDelayChange)
 	local sFrame = Instance.new("Frame")
 	sFrame.Size = UDim2.new(1, 0, 1, 0)
-	sFrame.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
+	sFrame.BackgroundColor3 = Color3.fromRGB(32, 32, 35)
 	sFrame.BorderSizePixel = 0
 	sFrame.Visible = false
 	sFrame.Parent = parentHolder
@@ -395,7 +395,7 @@ local function attachBigDelayBox(parentHolder, normalFrame, labelText, defaultDe
 	local inp = Instance.new("TextBox")
 	inp.Size = UDim2.new(0, 54, 0, 20)
 	inp.Position = UDim2.new(1, -60, 0.5, -10)
-	inp.BackgroundColor3 = Color3.fromRGB(22, 22, 25)
+	inp.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
 	inp.BorderSizePixel = 0
 	inp.Text = tostring(defaultDelay or 0.5)
 	inp.TextColor3 = Color3.fromRGB(240, 240, 244)
@@ -420,7 +420,7 @@ local function attachBigDelayBox(parentHolder, normalFrame, labelText, defaultDe
 end
 
 -- =========================================================
--- 3. GEMEINSAME CONTAINER-LOGIK (SYNC ZWISCHEN SMALL & BIG)
+-- 3. GEMEINSAME CONTAINER-LOGIK
 -- =========================================================
 local currentMode = (env.MyShortUiMode == "big") and "big" or "small"
 
@@ -434,6 +434,12 @@ local function applyUiMode(modeStr)
 		selectBigTab(bigTabs[1])
 	end
 end
+
+-- Farbkonstanten für das kleine GUI (schwarzer Grund + graue Controls)
+local SMALL_GRAY = Color3.fromRGB(58, 58, 62)
+local SMALL_TOGGLE_TRACK = Color3.fromRGB(16, 16, 17)
+local SMALL_TOGGLE_KNOB_ON = Color3.fromRGB(165, 165, 172)
+local SMALL_TOGGLE_KNOB_OFF = Color3.fromRGB(110, 110, 116)
 
 local function buildContainerApi(addSmallFn, addBigFn)
 	local target = {}
@@ -474,7 +480,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 			local bLbl = Instance.new("TextLabel")
 			bLbl.BackgroundTransparency = 1
 			bLbl.Text = s
-			bLbl.TextColor3 = Color3.fromRGB(185, 185, 192)
+			bLbl.TextColor3 = Color3.fromRGB(190, 190, 196)
 			bLbl.Font = Enum.Font.GothamBold
 			bLbl.TextSize = 12
 			bLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -497,10 +503,10 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		local b = Instance.new("TextButton")
 		b.Size = UDim2.new(1, 0, 1, 0)
-		b.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+		b.BackgroundColor3 = SMALL_GRAY
 		b.BorderSizePixel = 0
 		b.Text = labelStr
-		b.TextColor3 = Color3.fromRGB(215, 215, 220)
+		b.TextColor3 = Color3.fromRGB(220, 220, 224)
 		b.Font = Enum.Font.GothamBold
 		b.TextSize = 11
 		b.Parent = row
@@ -516,10 +522,10 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 			local bb = Instance.new("TextButton")
 			bb.Size = UDim2.new(1, 0, 1, 0)
-			bb.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+			bb.BackgroundColor3 = SMALL_GRAY
 			bb.BorderSizePixel = 0
 			bb.Text = labelStr
-			bb.TextColor3 = Color3.fromRGB(220, 220, 225)
+			bb.TextColor3 = Color3.fromRGB(225, 225, 230)
 			bb.Font = Enum.Font.GothamBold
 			bb.TextSize = 12
 			bb.Parent = bRow
@@ -542,12 +548,12 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		local box = Instance.new("TextBox")
 		box.Size = UDim2.new(1, 0, 1, 0)
-		box.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+		box.BackgroundColor3 = SMALL_GRAY
 		box.BorderSizePixel = 0
 		box.Text = curVal
 		box.PlaceholderText = phStr
-		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
-		box.TextColor3 = Color3.fromRGB(220, 220, 224)
+		box.PlaceholderColor3 = Color3.fromRGB(165, 165, 172)
+		box.TextColor3 = Color3.fromRGB(225, 225, 230)
 		box.Font = Enum.Font.GothamBold
 		box.TextSize = 11
 		box.ClearTextOnFocus = false
@@ -571,11 +577,11 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 			bBox = Instance.new("TextBox")
 			bBox.Size = UDim2.new(1, 0, 1, 0)
-			bBox.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+			bBox.BackgroundColor3 = SMALL_GRAY
 			bBox.BorderSizePixel = 0
 			bBox.Text = curVal
 			bBox.PlaceholderText = phStr
-			bBox.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
+			bBox.PlaceholderColor3 = Color3.fromRGB(165, 165, 172)
 			bBox.TextColor3 = Color3.fromRGB(225, 225, 230)
 			bBox.Font = Enum.Font.GothamBold
 			bBox.TextSize = 12
@@ -607,11 +613,13 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		local function syncVisuals()
 			if pill and knob then
-				pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
+				pill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				knob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				knob.Position = s and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
 			end
 			if bPill and bKnob then
-				bPill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
+				bPill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				bKnob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				bKnob.Position = s and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
 			end
 		end
@@ -630,7 +638,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		local normal = Instance.new("Frame")
 		normal.Size = UDim2.new(1, 0, 1, 0)
-		normal.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+		normal.BackgroundColor3 = SMALL_GRAY
 		normal.BorderSizePixel = 0
 		normal.Parent = row
 		Instance.new("UICorner", normal).CornerRadius = UDim.new(0, 3)
@@ -641,7 +649,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 		box.BackgroundTransparency = 1
 		box.Text = initText
 		box.PlaceholderText = phStr
-		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
+		box.PlaceholderColor3 = Color3.fromRGB(165, 165, 172)
 		box.TextColor3 = Color3.fromRGB(225, 225, 230)
 		box.Font = Enum.Font.GothamBold
 		box.TextSize = 11
@@ -652,6 +660,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 		pill = Instance.new("TextButton")
 		pill.Size = UDim2.new(0, 34, 0, 16)
 		pill.Position = UDim2.new(1, -38, 0.5, -8)
+		pill.BackgroundColor3 = SMALL_TOGGLE_TRACK
 		pill.BorderSizePixel = 0
 		pill.Text = ""
 		pill.Parent = normal
@@ -659,7 +668,6 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		knob = Instance.new("Frame")
 		knob.Size = UDim2.new(0, 12, 0, 12)
-		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
 		knob.BorderSizePixel = 0
 		knob.Parent = pill
 		Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
@@ -684,7 +692,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 			local bNormal = Instance.new("Frame")
 			bNormal.Size = UDim2.new(1, 0, 1, 0)
-			bNormal.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+			bNormal.BackgroundColor3 = SMALL_GRAY
 			bNormal.BorderSizePixel = 0
 			bNormal.Parent = bRow
 			Instance.new("UICorner", bNormal).CornerRadius = UDim.new(0, 4)
@@ -695,7 +703,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 			bBox.BackgroundTransparency = 1
 			bBox.Text = initText
 			bBox.PlaceholderText = phStr
-			bBox.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
+			bBox.PlaceholderColor3 = Color3.fromRGB(165, 165, 172)
 			bBox.TextColor3 = Color3.fromRGB(225, 225, 230)
 			bBox.Font = Enum.Font.GothamBold
 			bBox.TextSize = 12
@@ -706,6 +714,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 			bPill = Instance.new("TextButton")
 			bPill.Size = UDim2.new(0, 38, 0, 18)
 			bPill.Position = UDim2.new(1, -46, 0.5, -9)
+			bPill.BackgroundColor3 = SMALL_TOGGLE_TRACK
 			bPill.BorderSizePixel = 0
 			bPill.Text = ""
 			bPill.Parent = bNormal
@@ -713,7 +722,6 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 			bKnob = Instance.new("Frame")
 			bKnob.Size = UDim2.new(0, 14, 0, 14)
-			bKnob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
 			bKnob.BorderSizePixel = 0
 			bKnob.Parent = bPill
 			Instance.new("UICorner", bKnob).CornerRadius = UDim.new(1, 0)
@@ -749,11 +757,13 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		local function syncVisuals()
 			if pill and knob then
-				pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
+				pill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				knob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				knob.Position = s and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6)
 			end
 			if bPill and bKnob then
-				bPill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
+				bPill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				bKnob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				bKnob.Position = s and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
 			end
 		end
@@ -787,6 +797,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 		pill = Instance.new("TextButton")
 		pill.Size = UDim2.new(0, 36, 0, 18)
 		pill.Position = UDim2.new(1, -36, 0.5, -9)
+		pill.BackgroundColor3 = SMALL_TOGGLE_TRACK
 		pill.BorderSizePixel = 0
 		pill.Text = ""
 		pill.Parent = normal
@@ -794,7 +805,6 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		knob = Instance.new("Frame")
 		knob.Size = UDim2.new(0, 12, 0, 12)
-		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
 		knob.BorderSizePixel = 0
 		knob.Parent = pill
 		Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
@@ -809,7 +819,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		if addBigFn then
 			local bRow = Instance.new("Frame")
-			bRow.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+			bRow.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
 			bRow.BorderSizePixel = 0
 			Instance.new("UICorner", bRow).CornerRadius = UDim.new(0, 4)
 
@@ -832,6 +842,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 			bPill = Instance.new("TextButton")
 			bPill.Size = UDim2.new(0, 38, 0, 18)
 			bPill.Position = UDim2.new(1, -48, 0.5, -9)
+			bPill.BackgroundColor3 = SMALL_TOGGLE_TRACK
 			bPill.BorderSizePixel = 0
 			bPill.Text = ""
 			bPill.Parent = bNormal
@@ -839,7 +850,6 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 			bKnob = Instance.new("Frame")
 			bKnob.Size = UDim2.new(0, 14, 0, 14)
-			bKnob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
 			bKnob.BorderSizePixel = 0
 			bKnob.Parent = bPill
 			Instance.new("UICorner", bKnob).CornerRadius = UDim.new(1, 0)
@@ -886,10 +896,10 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		btn = Instance.new("TextButton")
 		btn.Size = UDim2.new(1, 0, 1, 0)
-		btn.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+		btn.BackgroundColor3 = SMALL_GRAY
 		btn.BorderSizePixel = 0
 		btn.Text = tostring(list[idx] or "")
-		btn.TextColor3 = Color3.fromRGB(215, 215, 220)
+		btn.TextColor3 = Color3.fromRGB(220, 220, 224)
 		btn.Font = Enum.Font.GothamBold
 		btn.TextSize = 11
 		btn.Parent = row
@@ -900,7 +910,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 		arrow.Position = UDim2.new(1, -18, 0, 0)
 		arrow.BackgroundTransparency = 1
 		arrow.Text = ">"
-		arrow.TextColor3 = Color3.fromRGB(210, 210, 215)
+		arrow.TextColor3 = Color3.fromRGB(215, 215, 220)
 		arrow.Font = Enum.Font.GothamBold
 		arrow.TextSize = 12
 		arrow.Parent = btn
@@ -915,10 +925,10 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 			bBtn = Instance.new("TextButton")
 			bBtn.Size = UDim2.new(1, 0, 1, 0)
-			bBtn.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
+			bBtn.BackgroundColor3 = SMALL_GRAY
 			bBtn.BorderSizePixel = 0
 			bBtn.Text = tostring(list[idx] or "")
-			bBtn.TextColor3 = Color3.fromRGB(220, 220, 225)
+			bBtn.TextColor3 = Color3.fromRGB(225, 225, 230)
 			bBtn.Font = Enum.Font.GothamBold
 			bBtn.TextSize = 12
 			bBtn.Parent = bRow
@@ -929,7 +939,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 			bArrow.Position = UDim2.new(1, -22, 0, 0)
 			bArrow.BackgroundTransparency = 1
 			bArrow.Text = ">"
-			bArrow.TextColor3 = Color3.fromRGB(210, 210, 215)
+			bArrow.TextColor3 = Color3.fromRGB(215, 215, 220)
 			bArrow.Font = Enum.Font.GothamBold
 			bArrow.TextSize = 13
 			bArrow.Parent = bBtn
@@ -1003,7 +1013,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 		local track = Instance.new("TextButton")
 		track.Size = UDim2.new(1, 0, 0, 3)
 		track.Position = UDim2.new(0, 0, 0, 21)
-		track.BackgroundColor3 = Color3.fromRGB(58, 58, 62)
+		track.BackgroundColor3 = SMALL_GRAY
 		track.BorderSizePixel = 0
 		track.Text = ""
 		track.Parent = normal
@@ -1031,7 +1041,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		if addBigFn then
 			local bRow = Instance.new("Frame")
-			bRow.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+			bRow.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
 			bRow.BorderSizePixel = 0
 			Instance.new("UICorner", bRow).CornerRadius = UDim.new(0, 4)
 
@@ -1064,7 +1074,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 			local bTrack = Instance.new("TextButton")
 			bTrack.Size = UDim2.new(1, -20, 0, 4)
 			bTrack.Position = UDim2.new(0, 10, 0, 24)
-			bTrack.BackgroundColor3 = Color3.fromRGB(58, 58, 62)
+			bTrack.BackgroundColor3 = SMALL_GRAY
 			bTrack.BorderSizePixel = 0
 			bTrack.Text = ""
 			bTrack.Parent = bNormal
@@ -1152,7 +1162,7 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		if addBigFn then
 			local bRow = Instance.new("Frame")
-			bRow.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+			bRow.BackgroundColor3 = Color3.fromRGB(24, 24, 27)
 			bRow.BorderSizePixel = 0
 			Instance.new("UICorner", bRow).CornerRadius = UDim.new(0, 4)
 
@@ -1287,10 +1297,10 @@ function api:Tab(name, defaultOpen)
 	local tabName = tostring(name or "Tab")
 	local headerH = 22
 
-	-- Small Tab
+	-- Small Tab (dunkelgrau auf schwarzem GUI)
 	local header = Instance.new("TextButton")
 	header.Size = UDim2.new(1, 0, 0, headerH)
-	header.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+	header.BackgroundColor3 = Color3.fromRGB(36, 36, 39)
 	header.BorderSizePixel = 0
 	header.Text = ""
 	header.AutoButtonColor = false
@@ -1340,10 +1350,10 @@ function api:Tab(name, defaultOpen)
 		relayout()
 	end)
 
-	-- Big Tab (Sidebar + ScrollingFrame)
+	-- Big Tab
 	local bTabBtn = Instance.new("TextButton")
 	bTabBtn.Size = UDim2.new(1, 0, 0, 28)
-	bTabBtn.BackgroundColor3 = Color3.fromRGB(32, 32, 36)
+	bTabBtn.BackgroundColor3 = Color3.fromRGB(34, 34, 37)
 	bTabBtn.BorderSizePixel = 0
 	bTabBtn.Text = tabName
 	bTabBtn.TextColor3 = Color3.fromRGB(175, 175, 182)
