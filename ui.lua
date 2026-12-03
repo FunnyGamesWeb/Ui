@@ -1,722 +1,667 @@
-local cg = game:GetService("CoreGui")
-if not pcall(function() return cg:GetChildren() end) then
-	cg = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+
+local function getRequestFunc()
+	return (syn and syn.request)
+		or (http and http.request)
+		or http_request
+		or request
+		or (fluxus and fluxus.request)
+		or (krnl and krnl.request)
 end
-if cg:FindFirstChild("MyShortUI") then cg.MyShortUI:Destroy() end
 
-local uis = game:GetService("UserInputService")
-local lp = game:GetService("Players").LocalPlayer
+local function hasFileIO()
+	return type(writefile) == "function" and type(readfile) == "function" and type(isfile) == "function"
+end
 
-local g = Instance.new("ScreenGui")
-g.Name = "MyShortUI"
-g.ResetOnSpawn = false
-g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-g.Parent = cg
+-- ============================================================================
+-- WEBHOOK & MILESTONE MODULE
+-- ============================================================================
+local WebhookModule = {}
+WebhookModule.__index = WebhookModule
 
-local W, topH, pad = 216, 28, 5
+function WebhookModule.new(config)
+	config = config or {}
+	local self = setmetatable({}, WebhookModule)
+	self.Url = config.Url or config.Webhook or ""
+	self.ChannelId = config.ChannelId or ""
+	self.Color = config.Color or 15548997
+	self.Title = config.Title or "Notification"
+	self.UseAvatar = (config.UseAvatar ~= false)
+	self._avatarCache = nil
+	return self
+end
 
-local m = Instance.new("Frame")
-m.Size = UDim2.new(0, W, 0, topH + 12)
-m.Position = UDim2.new(0.25, 0, 0.35, 0)
-m.BackgroundColor3 = Color3.fromRGB(26, 26, 28)
-m.BorderSizePixel = 0
-m.Active = true
-m.Draggable = true
-m.Parent = g
-Instance.new("UICorner", m).CornerRadius = UDim.new(0, 4)
+function WebhookModule:GetAvatar(userId)
+	if self._avatarCache then return self._avatarCache end
+	local req = getRequestFunc()
+	if not req or not userId then return nil end
 
-local top = Instance.new("Frame")
-top.Size = UDim2.new(1, 0, 0, topH)
-top.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
-top.BorderSizePixel = 0
-top.Parent = m
-Instance.new("UICorner", top).CornerRadius = UDim.new(0, 4)
+	local ok, res = pcall(function()
+		return req({
+			Url = ("https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=%d&size=150x150&format=Png&isCircular=false"):format(userId),
+			Method = "GET"
+		})
+	end)
+	if ok and res and res.Body then
+		local decOk, dec = pcall(function()
+			return HttpService:JSONDecode(res.Body)
+		end)
+		if decOk and dec and dec.data and dec.data[1] and dec.data[1].imageUrl then
+			self._avatarCache = dec.data[1].imageUrl
+			return self._avatarCache
+		end
+	end
+	return nil
+end
 
-local topFix = Instance.new("Frame")
-topFix.Size = UDim2.new(1, 0, 0, 6)
-topFix.Position = UDim2.new(0, 0, 1, -6)
-topFix.BackgroundColor3 = Color3.fromRGB(16, 16, 18)
-topFix.BorderSizePixel = 0
-topFix.Parent = top
+function WebhookModule:Send(data)
+	data = data or {}
+	local req = getRequestFunc()
+	if not req or self.Url == "" then return false end
 
-local titleLbl = Instance.new("TextLabel")
-titleLbl.Size = UDim2.new(1, -56, 1, 0)
-titleLbl.Position = UDim2.new(0, 28, 0, 0)
-titleLbl.BackgroundTransparency = 1
-titleLbl.Text = "Combat"
-titleLbl.TextColor3 = Color3.fromRGB(235, 235, 238)
-titleLbl.Font = Enum.Font.GothamBold
-titleLbl.TextSize = 12
-titleLbl.TextXAlignment = Enum.TextXAlignment.Center
-titleLbl.Parent = top
+	local lp = Players.LocalPlayer
+	local fields = {}
+	for _, f in ipairs(data.Fields or {}) do
+		table.insert(fields, f)
+	end
 
-local cfgBtn = Instance.new("TextButton")
-cfgBtn.Size = UDim2.new(0, 20, 0, 20)
-cfgBtn.Position = UDim2.new(1, -44, 0.5, -10)
-cfgBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
-cfgBtn.BorderSizePixel = 0
-cfgBtn.Text = "S"
-cfgBtn.TextColor3 = Color3.fromRGB(190, 190, 198)
-cfgBtn.Font = Enum.Font.GothamBold
-cfgBtn.TextSize = 11
-cfgBtn.ZIndex = 10
-cfgBtn.Parent = top
-Instance.new("UICorner", cfgBtn).CornerRadius = UDim.new(0, 3)
+	if self.ChannelId ~= "" and data.ShowChannel then
+		table.insert(fields, {
+			name = "Channel ID",
+			value = ("`%s`"):format(tostring(self.ChannelId)),
+			inline = true
+		})
+	end
 
-local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, 20, 0, 20)
-minBtn.Position = UDim2.new(1, -22, 0.5, -10)
-minBtn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
-minBtn.BorderSizePixel = 0
-minBtn.Text = "-"
-minBtn.TextColor3 = Color3.fromRGB(220, 220, 226)
-minBtn.Font = Enum.Font.GothamBold
-minBtn.TextSize = 14
-minBtn.ZIndex = 10
-minBtn.Parent = top
-Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 3)
+	local embed = {
+		title = data.Title or self.Title,
+		description = data.Description or "",
+		color = data.Color or self.Color,
+		fields = fields,
+		footer = { text = ("UTC: %s"):format(os.date("!%Y-%m-%d %H:%M:%S")) }
+	}
 
-local c = Instance.new("Frame")
-c.Size = UDim2.new(1, -16, 0, 0)
-c.Position = UDim2.new(0, 8, 0, topH + 6)
-c.BackgroundTransparency = 1
-c.Parent = m
-
-local open, settingsMode = true, false
-local itemEntries = {}
-local rootBlocks = {}
-
-local function relayout()
-	local y = 0
-	for _, blk in ipairs(rootBlocks) do
-		if blk.type == "tab" then
-			blk.header.Position = UDim2.new(0, 0, 0, y)
-			y += blk.headerH + pad
-			if blk.isOpen then
-				local subY = 0
-				for _, child in ipairs(blk.children) do
-					child.obj.Position = UDim2.new(0, 0, 0, subY)
-					subY += child.h + pad
-				end
-				local innerH = math.max(0, subY - pad)
-				blk.body.Size = UDim2.new(1, 0, 0, innerH)
-				blk.body.Position = UDim2.new(0, 0, 0, y)
-				blk.body.Visible = true
-				y += innerH + pad
-			else
-				blk.body.Visible = false
-			end
-		else
-			blk.obj.Position = UDim2.new(0, 0, 0, y)
-			y += blk.h + pad
+	if self.UseAvatar and lp then
+		local thumb = self:GetAvatar(lp.UserId)
+		if thumb then
+			embed.thumbnail = { url = thumb }
 		end
 	end
 
-	local contentH = math.max(0, y - pad)
-	if open then
-		c.Visible = true
-		minBtn.Text = "-"
-		topFix.Visible = true
-		c.Size = UDim2.new(1, -16, 0, contentH)
-		m.Size = UDim2.new(0, W, 0, topH + 6 + contentH + 7)
-	else
-		c.Visible = false
-		minBtn.Text = "+"
-		topFix.Visible = false
-		m.Size = UDim2.new(0, W, 0, topH)
-	end
+	local ok = pcall(function()
+		req({
+			Url = self.Url,
+			Method = "POST",
+			Headers = { ["Content-Type"] = "application/json" },
+			Body = HttpService:JSONEncode({ embeds = { embed } })
+		})
+	end)
+	return ok
 end
 
-local function refreshSettingsView()
-	cfgBtn.BackgroundColor3 = settingsMode and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(36, 36, 40)
-	cfgBtn.TextColor3 = settingsMode and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 198)
-	for _, entry in ipairs(itemEntries) do
-		if entry.normal then entry.normal.Visible = not settingsMode end
-		if entry.setting then entry.setting.Visible = settingsMode end
-	end
+function WebhookModule:TrackMilestones(options)
+	options = options or {}
+	task.spawn(function()
+		pcall(function()
+			local lp = Players.LocalPlayer
+			if not lp then return end
+
+			local steps = options.Steps or { 100, 1000, 10000 }
+			local statName = options.StatName or "Rebirths"
+			local targetObj = options.Instance
+
+			if not targetObj then
+				local ls = lp:WaitForChild("leaderstats", 20)
+				targetObj = ls and ls:WaitForChild(statName, 20)
+			end
+			if not targetObj then return end
+
+			local function parseNum(raw)
+				if type(raw) == "number" then return math.floor(raw) end
+				local clean = tostring(raw):gsub(",", "")
+				local numStr, suffix = clean:match("([%d%.]+)%s*([KkMmBbTt]?)")
+				local num = tonumber(numStr) or tonumber(clean:match("(%d+)")) or 0
+				suffix = (suffix or ""):upper()
+				if suffix == "K" then num = num * 1e3
+				elseif suffix == "M" then num = num * 1e6
+				elseif suffix == "B" then num = num * 1e9
+				elseif suffix == "T" then num = num * 1e12 end
+				return math.floor(num)
+			end
+
+			local function formatTime(sec)
+				if sec < 60 then
+					return ("%.1f sec"):format(sec)
+				elseif sec < 3600 then
+					return ("%d min %.1f sec"):format(math.floor(sec / 60), sec % 60)
+				else
+					return ("%d hr %d min"):format(math.floor(sec / 3600), math.floor((sec % 3600) / 60))
+				end
+			end
+
+			local function getCurrentVal()
+				if targetObj:IsA("TextLabel") or targetObj:IsA("TextBox") or targetObj:IsA("TextButton") then
+					return parseNum(targetObj.Text)
+				end
+				return parseNum(targetObj.Value)
+			end
+
+			local startVal = getCurrentVal()
+			local now = os.clock()
+			local trackers = {}
+			for _, s in ipairs(steps) do
+				trackers[s] = { last = math.floor(startVal / s) * s, time = now }
+			end
+
+			local function onUpdate()
+				local val = getCurrentVal()
+				local currentClock = os.clock()
+				for i = #steps, 1, -1 do
+					local step = steps[i]
+					local tr = trackers[step]
+					local curMilestone = math.floor(val / step) * step
+
+					while curMilestone > tr.last do
+						local prev = tr.last
+						local nextM = prev + step
+						local elapsed = currentClock - tr.time
+						tr.last = nextM
+						tr.time = currentClock
+
+						self:Send({
+							Title = ("%d %s Reached! (+%d)"):format(nextM, statName, step),
+							Description = ("**Player:** [%s (@%s)](https://www.roblox.com/users/%d/profile)"):format(lp.DisplayName, lp.Name, lp.UserId),
+							Fields = {
+								{ name = "Range", value = ("`%d` -> `%d`"):format(prev, nextM), inline = true },
+								{ name = ("Time (+%d)"):format(step), value = ("`%s`"):format(formatTime(elapsed)), inline = true },
+								{ name = "Local Time", value = ("`%s`"):format(os.date("%H:%M:%S")), inline = true }
+							}
+						})
+					end
+				end
+			end
+
+			if targetObj:IsA("TextLabel") or targetObj:IsA("TextBox") or targetObj:IsA("TextButton") then
+				targetObj:GetPropertyChangedSignal("Text"):Connect(onUpdate)
+			else
+				targetObj:GetPropertyChangedSignal("Value"):Connect(onUpdate)
+			end
+		end)
+	end)
 end
 
-minBtn.MouseButton1Click:Connect(function() open = not open relayout() end)
-cfgBtn.MouseButton1Click:Connect(function()
-	if not open then open = true relayout() end
-	settingsMode = not settingsMode
-	refreshSettingsView()
-end)
+-- ============================================================================
+-- BASE UI LIBRARY WITH "S" AND EXTENSIBLE "A" BUTTON
+-- ============================================================================
+local UILibrary = {}
+UILibrary.__index = UILibrary
 
-local env = (type(getgenv) == "function") and getgenv() or _G
-if env.__MyUiResetHooks then
-	for _, fn in ipairs(env.__MyUiResetHooks) do pcall(fn) end
-end
-env.__MyUiResetHooks = {}
-env.__MyUiSession = (env.__MyUiSession or 0) + 1
-local mySession = env.__MyUiSession
+local TabClass = {}
+TabClass.__index = TabClass
 
-local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDelayChange)
-	local boxRow = Instance.new("Frame")
-	boxRow.Size = UDim2.new(1, 0, 1, 0)
-	boxRow.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
-	boxRow.BorderSizePixel = 0
-	boxRow.Visible = false
-	boxRow.Parent = row
-	Instance.new("UICorner", boxRow).CornerRadius = UDim.new(0, 3)
+function UILibrary.new(title)
+	local self = setmetatable({}, UILibrary)
+	self.Title = title or "FunnyGames UI"
+	self.Tabs = {}
+	self._autoConfig = { Enabled = true, States = {} }
+	self._saveFile = "ui_autoload_" .. tostring(game.PlaceId) .. ".json"
+	self._registeredControls = {}
 
-	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, -64, 1, 0)
-	lbl.Position = UDim2.new(0, 7, 0, 0)
-	lbl.BackgroundTransparency = 1
-	lbl.Text = labelText or "Item"
-	lbl.TextColor3 = Color3.fromRGB(215, 215, 220)
-	lbl.Font = Enum.Font.GothamBold
-	lbl.TextSize = 11
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Parent = boxRow
-
-	local inp = Instance.new("TextBox")
-	inp.Size = UDim2.new(0, 48, 0, 18)
-	inp.Position = UDim2.new(1, -52, 0.5, -9)
-	inp.BackgroundColor3 = Color3.fromRGB(22, 22, 25)
-	inp.BorderSizePixel = 0
-	inp.Text = tostring(defaultDelay or 0.5)
-	inp.TextColor3 = Color3.fromRGB(240, 240, 244)
-	inp.Font = Enum.Font.GothamBold
-	inp.TextSize = 11
-	inp.ClearTextOnFocus = false
-	inp.Parent = boxRow
-	Instance.new("UICorner", inp).CornerRadius = UDim.new(0, 3)
-
-	inp.FocusLost:Connect(function()
-		local num = tonumber(inp.Text)
-		if num ~= nil then
-			num = math.max(0, num)
-			inp.Text = tostring(num)
-			if onDelayChange then onDelayChange(num) end
-		else
-			inp.Text = tostring(defaultDelay or 0.5)
+	local parentGui = CoreGui
+	pcall(function()
+		if gethui then
+			parentGui = gethui()
 		end
 	end)
 
-	table.insert(itemEntries, { normal = normalHolder, setting = boxRow })
+	-- Bestehendes UI mit gleichem Namen entfernen
+	if parentGui:FindFirstChild("FunnyGamesUI") then
+		parentGui.FunnyGamesUI:Destroy()
+	end
+
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "FunnyGamesUI"
+	screenGui.ResetOnSpawn = false
+	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	screenGui.Parent = parentGui
+
+	local mainFrame = Instance.new("Frame")
+	mainFrame.Name = "MainFrame"
+	mainFrame.Size = UDim2.new(0, 440, 0, 320)
+	mainFrame.Position = UDim2.new(0.5, -220, 0.5, -160)
+	mainFrame.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
+	mainFrame.BorderSizePixel = 0
+	mainFrame.Active = true
+	mainFrame.Draggable = true
+	mainFrame.Parent = screenGui
+
+	local topBar = Instance.new("Frame")
+	topBar.Name = "TopBar"
+	topBar.Size = UDim2.new(1, 0, 0, 34)
+	topBar.BackgroundColor3 = Color3.fromRGB(34, 34, 40)
+	topBar.BorderSizePixel = 0
+	topBar.Parent = mainFrame
+
+	local titleLabel = Instance.new("TextLabel")
+	titleLabel.Name = "Title"
+	titleLabel.Size = UDim2.new(1, -120, 1, 0)
+	titleLabel.Position = UDim2.new(0, 12, 0, 0)
+	titleLabel.BackgroundTransparency = 1
+	titleLabel.Text = self.Title
+	titleLabel.TextColor3 = Color3.fromRGB(240, 240, 245)
+	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+	titleLabel.Font = Enum.Font.GothamBold
+	titleLabel.TextSize = 14
+	titleLabel.Parent = topBar
+
+	local topButtonsHolder = Instance.new("Frame")
+	topButtonsHolder.Name = "TopButtons"
+	topButtonsHolder.Size = UDim2.new(0, 100, 1, -6)
+	topButtonsHolder.Position = UDim2.new(1, -106, 0, 3)
+	topButtonsHolder.BackgroundTransparency = 1
+	topButtonsHolder.Parent = topBar
+
+	local btnLayout = Instance.new("UIListLayout")
+	btnLayout.FillDirection = Enum.FillDirection.Horizontal
+	btnLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	btnLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	btnLayout.Padding = UDim.new(0, 6)
+	btnLayout.Parent = topButtonsHolder
+
+	-- "S" (Save) Button oben rechts
+	local saveBtn = Instance.new("TextButton")
+	saveBtn.Name = "S"
+	saveBtn.Size = UDim2.new(0, 26, 0, 26)
+	saveBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 58)
+	saveBtn.Text = "S"
+	saveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	saveBtn.Font = Enum.Font.GothamBold
+	saveBtn.TextSize = 13
+	saveBtn.BorderSizePixel = 0
+	saveBtn.Parent = topButtonsHolder
+
+	saveBtn.MouseButton1Click:Connect(function()
+		self:_saveAutoConfig()
+	end)
+
+	local tabBar = Instance.new("Frame")
+	tabBar.Name = "TabBar"
+	tabBar.Size = UDim2.new(1, 0, 0, 30)
+	tabBar.Position = UDim2.new(0, 0, 0, 34)
+	tabBar.BackgroundColor3 = Color3.fromRGB(29, 29, 34)
+	tabBar.BorderSizePixel = 0
+	tabBar.Parent = mainFrame
+
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.Padding = UDim.new(0, 4)
+	tabLayout.Parent = tabBar
+
+	local contentArea = Instance.new("Frame")
+	contentArea.Name = "ContentArea"
+	contentArea.Size = UDim2.new(1, -16, 1, -74)
+	contentArea.Position = UDim2.new(0, 8, 0, 68)
+	contentArea.BackgroundTransparency = 1
+	contentArea.Parent = mainFrame
+
+	self._screenGui = screenGui
+	self._mainFrame = mainFrame
+	self._topButtonsHolder = topButtonsHolder
+	self._saveBtn = saveBtn
+	self._tabBar = tabBar
+	self._contentArea = contentArea
+
+	return self
 end
 
-local function buildContainerApi(addItemFn)
-	local target = {}
-
-	function target:IsActive()
-		return env.__MyUiSession == mySession and g.Parent ~= nil
-	end
-
-	function target:OnReset(fn)
-		table.insert(env.__MyUiResetHooks, fn)
-	end
-
-	function target:SetTitle(txt)
-		titleLbl.Text = txt
-	end
-
-	function target:Section(txt)
-		local lbl = Instance.new("TextLabel")
-		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
-		lbl.TextColor3 = Color3.fromRGB(225, 225, 228)
-		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 11
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		addItemFn(lbl, 16)
-	end
-
-	function target:Button(txt, cb, delayCfg)
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-
-		local b = Instance.new("TextButton")
-		b.Size = UDim2.new(1, 0, 1, 0)
-		b.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
-		b.BorderSizePixel = 0
-		b.Text = txt
-		b.TextColor3 = Color3.fromRGB(215, 215, 220)
-		b.Font = Enum.Font.GothamBold
-		b.TextSize = 11
-		b.Parent = row
-		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 3)
-		b.MouseButton1Click:Connect(function()
-			if not target:IsActive() then return end
-			task.spawn(cb)
+function UILibrary:_saveAutoConfig()
+	if hasFileIO() then
+		pcall(function()
+			writefile(self._saveFile, HttpService:JSONEncode(self._autoConfig))
 		end)
-
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.1
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, b, txt, defD, onD)
-		addItemFn(row, 24)
 	end
+end
 
-	function target:Box(ph, def, cb, delayCfg)
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-
-		local box = Instance.new("TextBox")
-		box.Size = UDim2.new(1, 0, 1, 0)
-		box.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
-		box.BorderSizePixel = 0
-		box.Text = def or ""
-		box.PlaceholderText = ph or "TextBox"
-		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
-		box.TextColor3 = Color3.fromRGB(220, 220, 224)
-		box.Font = Enum.Font.GothamBold
-		box.TextSize = 11
-		box.ClearTextOnFocus = false
-		box.Parent = row
-		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 3)
-		box.FocusLost:Connect(function()
-			if not target:IsActive() then return end
-			cb(box.Text)
-		end)
-
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, box, ph or "Box", defD, onD)
-		addItemFn(row, 24)
-	end
-
-	function target:BoxToggle(ph, defText, onToggle, onText, defState, delayCfg)
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-
-		local normal = Instance.new("Frame")
-		normal.Size = UDim2.new(1, 0, 1, 0)
-		normal.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
-		normal.BorderSizePixel = 0
-		normal.Parent = row
-		Instance.new("UICorner", normal).CornerRadius = UDim.new(0, 3)
-
-		local box = Instance.new("TextBox")
-		box.Size = UDim2.new(1, -46, 1, 0)
-		box.Position = UDim2.new(0, 7, 0, 0)
-		box.BackgroundTransparency = 1
-		box.Text = defText or ""
-		box.PlaceholderText = ph or "..."
-		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
-		box.TextColor3 = Color3.fromRGB(225, 225, 230)
-		box.Font = Enum.Font.GothamBold
-		box.TextSize = 11
-		box.TextXAlignment = Enum.TextXAlignment.Left
-		box.ClearTextOnFocus = false
-		box.Parent = normal
-
-		local pill = Instance.new("TextButton")
-		pill.Size = UDim2.new(0, 34, 0, 16)
-		pill.Position = UDim2.new(1, -38, 0.5, -8)
-		pill.BorderSizePixel = 0
-		pill.Text = ""
-		pill.Parent = normal
-		Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
-
-		local knob = Instance.new("Frame")
-		knob.Size = UDim2.new(0, 12, 0, 12)
-		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
-		knob.BorderSizePixel = 0
-		knob.Parent = pill
-		Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-
-		local s = defState and true or false
-		local function setState(newState, fireCb)
-			s = newState and true or false
-			pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
-			knob.Position = s and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
-			if fireCb and target:IsActive() and onToggle then
-				task.spawn(function() onToggle(s, box.Text) end)
+function UILibrary:_loadAutoConfig()
+	if hasFileIO() then
+		local ok, exists = pcall(isfile, self._saveFile)
+		if ok and exists then
+			local rOk, raw = pcall(readfile, self._saveFile)
+			if rOk and raw then
+				local dOk, dec = pcall(function()
+					return HttpService:JSONDecode(raw)
+				end)
+				if dOk and type(dec) == "table" then
+					self._autoConfig.Enabled = (dec.Enabled ~= false)
+					self._autoConfig.States = dec.States or {}
+				end
 			end
 		end
-		setState(s, false)
+	end
+end
 
-		box.FocusLost:Connect(function()
-			if not target:IsActive() then return end
-			if onText then onText(box.Text, s) end
+-- Optionale Methode: "A"-Button neben "S" einfügen & Auto-Load nach Rejoin aktivieren
+function UILibrary:EnableAutoSave(customFileName)
+	if customFileName then
+		self._saveFile = customFileName .. ".json"
+	end
+	self:_loadAutoConfig()
+
+	if not self._topButtonsHolder:FindFirstChild("A") then
+		local aBtn = Instance.new("TextButton")
+		aBtn.Name = "A"
+		aBtn.Size = UDim2.new(0, 26, 0, 26)
+		aBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 58)
+		aBtn.Text = "A"
+		aBtn.TextColor3 = self._autoConfig.Enabled and Color3.fromRGB(80, 255, 120) or Color3.fromRGB(255, 90, 90)
+		aBtn.Font = Enum.Font.GothamBold
+		aBtn.TextSize = 13
+		aBtn.BorderSizePixel = 0
+		aBtn.Parent = self._topButtonsHolder
+
+		aBtn.MouseButton1Click:Connect(function()
+			self._autoConfig.Enabled = not self._autoConfig.Enabled
+			aBtn.TextColor3 = self._autoConfig.Enabled and Color3.fromRGB(80, 255, 120) or Color3.fromRGB(255, 90, 90)
+			self:_saveAutoConfig()
 		end)
-
-		pill.MouseButton1Click:Connect(function()
-			if not target:IsActive() then return end
-			setState(not s, true)
-		end)
-		target:OnReset(function() setState(defState and true or false, true) end)
-
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, normal, ph or "BoxToggle", defD, onD)
-		addItemFn(row, 24)
-		return box
 	end
 
-	function target:Toggle(txt, cb, def, delayCfg)
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-
-		local normal = Instance.new("Frame")
-		normal.Size = UDim2.new(1, 0, 1, 0)
-		normal.BackgroundTransparency = 1
-		normal.Parent = row
-
-		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -46, 1, 0)
-		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
-		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
-		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 11
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.Parent = normal
-
-		local pill = Instance.new("TextButton")
-		pill.Size = UDim2.new(0, 36, 0, 18)
-		pill.Position = UDim2.new(1, -36, 0.5, -9)
-		pill.BorderSizePixel = 0
-		pill.Text = ""
-		pill.Parent = normal
-		Instance.new("UICorner", pill).CornerRadius = UDim.new(1, 0)
-
-		local knob = Instance.new("Frame")
-		knob.Size = UDim2.new(0, 12, 0, 12)
-		knob.BackgroundColor3 = Color3.fromRGB(240, 240, 244)
-		knob.BorderSizePixel = 0
-		knob.Parent = pill
-		Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-
-		local s = def and true or false
-		local function setState(newState, fireCb)
-			s = newState and true or false
-			pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
-			knob.Position = s and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6)
-			if fireCb and target:IsActive() then task.spawn(function() cb(s) end) end
-		end
-		setState(s, false)
-
-		pill.MouseButton1Click:Connect(function()
-			if not target:IsActive() then return end
-			setState(not s, true)
-		end)
-		target:OnReset(function() setState(def and true or false, true) end)
-
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, normal, txt, defD, onD)
-		addItemFn(row, 22)
-	end
-
-	function target:Dropdown(items, cb, def, delayCfg)
-		local startIdx = 1
-		if def and table.find(items, def) then startIdx = table.find(items, def) end
-		local idx = startIdx
-
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-
-		local btn = Instance.new("TextButton")
-		btn.Size = UDim2.new(1, 0, 1, 0)
-		btn.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
-		btn.BorderSizePixel = 0
-		btn.Text = items[idx] or ""
-		btn.TextColor3 = Color3.fromRGB(215, 215, 220)
-		btn.Font = Enum.Font.GothamBold
-		btn.TextSize = 11
-		btn.Parent = row
-		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 3)
-
-		local arrow = Instance.new("TextLabel")
-		arrow.Size = UDim2.new(0, 18, 1, 0)
-		arrow.Position = UDim2.new(1, -18, 0, 0)
-		arrow.BackgroundTransparency = 1
-		arrow.Text = ">"
-		arrow.TextColor3 = Color3.fromRGB(210, 210, 215)
-		arrow.Font = Enum.Font.GothamBold
-		arrow.TextSize = 12
-		arrow.Parent = btn
-
-		btn.MouseButton1Click:Connect(function()
-			if not target:IsActive() or #items == 0 then return end
-			idx = (idx % #items) + 1
-			btn.Text = items[idx]
-			task.spawn(function() cb(items[idx]) end)
-		end)
-		target:OnReset(function() idx = startIdx btn.Text = items[idx] or "" end)
-
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, btn, items[idx] or "Drop", defD, onD)
-		addItemFn(row, 24)
-	end
-
-	function target:Slider(txt, minV, maxV, def, cb, delayCfg)
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-
-		local normal = Instance.new("Frame")
-		normal.Size = UDim2.new(1, 0, 1, 0)
-		normal.BackgroundTransparency = 1
-		normal.Parent = row
-
-		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -36, 0, 16)
-		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
-		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
-		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 11
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.Parent = normal
-
-		local valLbl = Instance.new("TextLabel")
-		valLbl.Size = UDim2.new(0, 34, 0, 16)
-		valLbl.Position = UDim2.new(1, -34, 0, 0)
-		valLbl.BackgroundTransparency = 1
-		valLbl.TextColor3 = Color3.fromRGB(220, 220, 224)
-		valLbl.Font = Enum.Font.GothamBold
-		valLbl.TextSize = 11
-		valLbl.TextXAlignment = Enum.TextXAlignment.Right
-		valLbl.Parent = normal
-
-		local track = Instance.new("TextButton")
-		track.Size = UDim2.new(1, 0, 0, 3)
-		track.Position = UDim2.new(0, 0, 0, 21)
-		track.BackgroundColor3 = Color3.fromRGB(58, 58, 62)
-		track.BorderSizePixel = 0
-		track.Text = ""
-		track.Parent = normal
-
-		local fill = Instance.new("Frame")
-		fill.Size = UDim2.new(0, 0, 1, 0)
-		fill.BackgroundColor3 = Color3.fromRGB(235, 235, 238)
-		fill.BorderSizePixel = 0
-		fill.Parent = track
-
-		local startVal = math.clamp(def or minV, minV, maxV)
-		local val, drag = startVal, false
-
-		local function setVal(v, fireCb)
-			val = math.clamp(math.round(v), minV, maxV)
-			local span = math.max(1, maxV - minV)
-			fill.Size = UDim2.new((val - minV) / span, 0, 1, 0)
-			valLbl.Text = tostring(val)
-			if fireCb and target:IsActive() then task.spawn(function() cb(val) end) end
-		end
-		setVal(val, false)
-
-		track.MouseButton1Down:Connect(function() if target:IsActive() then drag = true end end)
-		uis.InputEnded:Connect(function(inp)
-			if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then drag = false end
-		end)
-		uis.InputChanged:Connect(function(inp)
-			if drag and target:IsActive() and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
-				local pct = math.clamp((inp.Position.X - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
-				setVal(minV + (maxV - minV) * pct, true)
+	task.spawn(function()
+		task.wait(0.3)
+		if not self._autoConfig.Enabled then return end
+		for key, val in pairs(self._autoConfig.States) do
+			if self._registeredControls[key] then
+				pcall(function()
+					self._registeredControls[key](val)
+				end)
 			end
-		end)
+		end
+	end)
+end
 
-		target:OnReset(function() drag = false setVal(startVal, true) end)
+-- Optionale Methode: Webhook-Instanz erstellen
+function UILibrary:CreateWebhook(config)
+	return WebhookModule.new(config)
+end
 
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.1
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, normal, txt, defD, onD)
-		addItemFn(row, 26)
+function UILibrary:Tab(tabName, isDefault)
+	local tabBtn = Instance.new("TextButton")
+	tabBtn.Name = tabName .. "TabBtn"
+	tabBtn.Size = UDim2.new(0, 90, 1, 0)
+	tabBtn.BackgroundColor3 = isDefault and Color3.fromRGB(55, 55, 65) or Color3.fromRGB(38, 38, 45)
+	tabBtn.Text = tabName
+	tabBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+	tabBtn.Font = Enum.Font.GothamMedium
+	tabBtn.TextSize = 12
+	tabBtn.BorderSizePixel = 0
+	tabBtn.Parent = self._tabBar
+
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Name = tabName .. "Page"
+	scroll.Size = UDim2.new(1, 0, 1, 0)
+	scroll.BackgroundTransparency = 1
+	scroll.ScrollBarThickness = 4
+	scroll.Visible = (isDefault == true)
+	scroll.Parent = self._contentArea
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 6)
+	layout.Parent = scroll
+
+	local tabObj = setmetatable({
+		_ui = self,
+		_btn = tabBtn,
+		_page = scroll
+	}, TabClass)
+
+	table.insert(self.Tabs, tabObj)
+
+	tabBtn.MouseButton1Click:Connect(function()
+		for _, t in ipairs(self._ui.Tabs) do
+			t._page.Visible = false
+			t._btn.BackgroundColor3 = Color3.fromRGB(38, 38, 45)
+		end
+		scroll.Visible = true
+		tabBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 65)
+	end)
+
+	return tabObj
+end
+
+-- Toggle + Loop Element
+function TabClass:Loop(label, delayTime, callback)
+	local state = false
+	local uiRef = self._ui
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 32)
+	btn.BackgroundColor3 = Color3.fromRGB(42, 42, 50)
+	btn.Text = label .. " : OFF"
+	btn.TextColor3 = Color3.fromRGB(235, 235, 240)
+	btn.Font = Enum.Font.Gotham
+	btn.TextSize = 13
+	btn.BorderSizePixel = 0
+	btn.Parent = self._page
+
+	local function setState(newState)
+		state = (newState == true)
+		btn.Text = label .. (state and " : ON" or " : OFF")
+		btn.BackgroundColor3 = state and Color3.fromRGB(45, 110, 65) or Color3.fromRGB(42, 42, 50)
+		uiRef._autoConfig.States[label] = state
+		uiRef:_saveAutoConfig()
 	end
 
-	function target:Picker(txt, def, cb, delayCfg)
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
+	btn.MouseButton1Click:Connect(function()
+		setState(not state)
+	end)
 
-		local normal = Instance.new("Frame")
-		normal.Size = UDim2.new(1, 0, 1, 0)
-		normal.BackgroundTransparency = 1
-		normal.Parent = row
+	task.spawn(function()
+		while task.wait(delayTime or 0.1) do
+			if state then
+				pcall(callback)
+			end
+		end
+	end)
 
-		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(1, -28, 1, 0)
-		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
-		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
-		lbl.Font = Enum.Font.GothamBold
-		lbl.TextSize = 11
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.Parent = normal
-
-		local palette = {
-			Color3.fromRGB(255, 255, 255), Color3.fromRGB(235, 70, 70), Color3.fromRGB(70, 195, 115),
-			Color3.fromRGB(75, 145, 255), Color3.fromRGB(245, 195, 65), Color3.fromRGB(185, 95, 245)
-		}
-		local idx, startCol = 1, def or palette[1]
-		local curCol = startCol
-
-		local box = Instance.new("TextButton")
-		box.Size = UDim2.new(0, 20, 0, 14)
-		box.Position = UDim2.new(1, -20, 0.5, -7)
-		box.BackgroundColor3 = curCol
-		box.BorderSizePixel = 0
-		box.Text = ""
-		box.Parent = normal
-		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 2)
-
-		box.MouseButton1Click:Connect(function()
-			if not target:IsActive() then return end
-			idx = (idx % #palette) + 1
-			curCol = palette[idx]
-			box.BackgroundColor3 = curCol
-			task.spawn(function() cb(curCol) end)
-		end)
-		target:OnReset(function() idx = 1 curCol = startCol box.BackgroundColor3 = curCol end)
-
-		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
-		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, normal, txt, defD, onD)
-		addItemFn(row, 20)
+	uiRef._registeredControls[label] = function(savedVal)
+		if savedVal == true then
+			setState(true)
+		end
 	end
 
-	function target:Loop(txt, delay, fn)
-		local active, waitTime, runId = false, delay or 0.5, 0
-		target:Toggle(txt, function(v)
-			active = v
-			runId += 1
-			local cur = runId
-			if active then
-				task.spawn(function()
-					while active and cur == runId and target:IsActive() do
-						fn()
-						task.wait(waitTime)
+	return {
+		Set = setState,
+		Get = function() return state end
+	}
+end
+
+-- TextBox + Loop Element
+function TabClass:BoxLoop(label, defaultText, delayTime, callback)
+	local state = false
+	local currentText = tostring(defaultText or "")
+	local uiRef = self._ui
+
+	local holder = Instance.new("Frame")
+	holder.Size = UDim2.new(1, 0, 0, 34)
+	holder.BackgroundTransparency = 1
+	holder.Parent = self._page
+
+	local box = Instance.new("TextBox")
+	box.Size = UDim2.new(0.45, -4, 1, 0)
+	box.BackgroundColor3 = Color3.fromRGB(36, 36, 44)
+	box.Text = currentText
+	box.PlaceholderText = label
+	box.TextColor3 = Color3.fromRGB(245, 245, 250)
+	box.Font = Enum.Font.Gotham
+	box.TextSize = 12
+	box.BorderSizePixel = 0
+	box.Parent = holder
+
+	local toggleBtn = Instance.new("TextButton")
+	toggleBtn.Size = UDim2.new(0.55, 0, 1, 0)
+	toggleBtn.Position = UDim2.new(0.45, 0, 0, 0)
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(42, 42, 50)
+	toggleBtn.Text = label .. " : OFF"
+	toggleBtn.TextColor3 = Color3.fromRGB(235, 235, 240)
+	toggleBtn.Font = Enum.Font.Gotham
+	toggleBtn.TextSize = 12
+	toggleBtn.BorderSizePixel = 0
+	toggleBtn.Parent = holder
+
+	local function setState(newState)
+		state = (newState == true)
+		toggleBtn.Text = label .. (state and " : ON" or " : OFF")
+		toggleBtn.BackgroundColor3 = state and Color3.fromRGB(45, 110, 65) or Color3.fromRGB(42, 42, 50)
+		uiRef._autoConfig.States[label .. "_active"] = state
+		uiRef:_saveAutoConfig()
+	end
+
+	box.FocusLost:Connect(function()
+		currentText = box.Text
+		uiRef._autoConfig.States[label .. "_text"] = currentText
+		uiRef:_saveAutoConfig()
+	end)
+
+	toggleBtn.MouseButton1Click:Connect(function()
+		setState(not state)
+	end)
+
+	task.spawn(function()
+		while task.wait(delayTime or 0.5) do
+			if state then
+				pcall(callback, currentText)
+			end
+		end
+	end)
+
+	uiRef._registeredControls[label .. "_text"] = function(savedText)
+		if type(savedText) == "string" then
+			currentText = savedText
+			box.Text = savedText
+		end
+	end
+
+	uiRef._registeredControls[label .. "_active"] = function(savedActive)
+		if savedActive == true then
+			setState(true)
+		end
+	end
+
+	return {
+		Set = setState,
+		GetText = function() return currentText end
+	}
+end
+
+-- Waypoints Loop Element
+function TabClass:Waypoints(label, delayTime, waypoints)
+	local state = false
+	waypoints = waypoints or {}
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 32)
+	btn.BackgroundColor3 = Color3.fromRGB(42, 42, 50)
+	btn.Text = label .. " : OFF"
+	btn.TextColor3 = Color3.fromRGB(235, 235, 240)
+	btn.Font = Enum.Font.Gotham
+	btn.TextSize = 13
+	btn.BorderSizePixel = 0
+	btn.Parent = self._page
+
+	local function setState(newState)
+		state = (newState == true)
+		btn.Text = label .. (state and " : ON" or " : OFF")
+		btn.BackgroundColor3 = state and Color3.fromRGB(45, 110, 65) or Color3.fromRGB(42, 42, 50)
+	end
+
+	btn.MouseButton1Click:Connect(function()
+		setState(not state)
+	end)
+
+	task.spawn(function()
+		while task.wait(delayTime or 0.5) do
+			if state then
+				pcall(function()
+					local char = Players.LocalPlayer.Character
+					local root = char and char:FindFirstChild("HumanoidRootPart")
+					if root then
+						for _, wp in ipairs(waypoints) do
+							if not state then break end
+							root.CFrame = CFrame.new(wp)
+							task.wait(delayTime or 0.5)
+						end
 					end
 				end)
 			end
-		end, false, { default = waitTime, onChange = function(v) waitTime = v end })
-	end
-
-	function target:BoxLoop(ph, defText, delay, fn)
-		local active, waitTime, runId, curText = false, delay or 0.5, 0, defText or ""
-		target:BoxToggle(ph, curText,
-			function(v, txt)
-				if txt ~= "" then curText = txt end
-				active = v
-				runId += 1
-				local cur = runId
-				if active then
-					task.spawn(function()
-						while active and cur == runId and target:IsActive() do
-							fn(curText)
-							task.wait(waitTime)
-						end
-					end)
-				end
-			end,
-			function(txt) if txt ~= "" then curText = txt end end,
-			false,
-			{ default = waitTime, onChange = function(v) waitTime = v end }
-		)
-	end
-
-	function target:Waypoints(txt, delay, points)
-		local idx = 1
-		target:Loop(txt, delay, function()
-			if #points == 0 then return end
-			local hrp = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-			local pt = points[idx]
-			if hrp and pt then
-				if typeof(pt) == "CFrame" then
-					hrp.CFrame = pt
-				elseif typeof(pt) == "Vector3" then
-					hrp.CFrame = CFrame.new(pt)
-				end
-			end
-			idx = (idx % #points) + 1
-		end)
-	end
-
-	function target:WalkSpeed(txt, minV, maxV, def)
-		local spd = def or minV
-		local function apply(char)
-			local hum = char and char:FindFirstChildOfClass("Humanoid")
-			if hum then hum.WalkSpeed = spd end
 		end
-		target:Slider(txt, minV, maxV, spd, function(v)
-			spd = v
-			apply(lp.Character)
-		end)
-		local conn = lp.CharacterAdded:Connect(function(char)
-			if target:IsActive() then
-				char:WaitForChild("Humanoid").WalkSpeed = spd
-			end
-		end)
-		target:OnReset(function()
-			if conn then conn:Disconnect() end
-		end)
+	end)
+
+	return {
+		Set = setState
+	}
+end
+
+-- WalkSpeed Slider/Control Element
+function TabClass:WalkSpeed(label, minVal, maxVal, defaultVal)
+	local currentSpeed = tonumber(defaultVal) or 16
+	local uiRef = self._ui
+
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 32)
+	btn.BackgroundColor3 = Color3.fromRGB(42, 42, 50)
+	btn.Text = ("%s : %d (Click +10)"):format(label, currentSpeed)
+	btn.TextColor3 = Color3.fromRGB(235, 235, 240)
+	btn.Font = Enum.Font.Gotham
+	btn.TextSize = 12
+	btn.BorderSizePixel = 0
+	btn.Parent = self._page
+
+	local function applySpeed(val)
+		currentSpeed = math.clamp(tonumber(val) or 16, minVal or 16, maxVal or 150)
+		btn.Text = ("%s : %d (Click +10)"):format(label, currentSpeed)
+		local hum = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.WalkSpeed = currentSpeed
+		end
+		uiRef._autoConfig.States[label] = currentSpeed
+		uiRef:_saveAutoConfig()
 	end
 
-	return target
-end
+	btn.MouseButton1Click:Connect(function()
+		local nextVal = currentSpeed + 10
+		if nextVal > (maxVal or 150) then
+			nextVal = minVal or 16
+		end
+		applySpeed(nextVal)
+	end)
 
-local api = buildContainerApi(function(obj, h)
-	obj.Size = UDim2.new(1, 0, 0, h)
-	obj.Parent = c
-	table.insert(rootBlocks, { type = "item", obj = obj, h = h })
-	relayout()
-end)
+	task.spawn(function()
+		while task.wait(0.25) do
+			pcall(function()
+				local hum = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+				if hum and hum.WalkSpeed ~= currentSpeed then
+					hum.WalkSpeed = currentSpeed
+				end
+			end)
+		end
+	end)
 
-function api:Tab(name, defaultOpen)
-	local headerH = 22
-	local header = Instance.new("TextButton")
-	header.Size = UDim2.new(1, 0, 0, headerH)
-	header.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
-	header.BorderSizePixel = 0
-	header.Text = ""
-	header.AutoButtonColor = false
-	header.Parent = c
-	Instance.new("UICorner", header).CornerRadius = UDim.new(0, 3)
+	uiRef._registeredControls[label] = function(savedSpeed)
+		if type(savedSpeed) == "number" then
+			applySpeed(savedSpeed)
+		end
+	end
 
-	local tabLbl = Instance.new("TextLabel")
-	tabLbl.Size = UDim2.new(1, -24, 1, 0)
-	tabLbl.Position = UDim2.new(0, 7, 0, 0)
-	tabLbl.BackgroundTransparency = 1
-	tabLbl.Text = name
-	tabLbl.TextColor3 = Color3.fromRGB(230, 230, 234)
-	tabLbl.Font = Enum.Font.GothamBold
-	tabLbl.TextSize = 11
-	tabLbl.TextXAlignment = Enum.TextXAlignment.Left
-	tabLbl.Parent = header
-
-	local toggleSign = Instance.new("TextLabel")
-	toggleSign.Size = UDim2.new(0, 18, 1, 0)
-	toggleSign.Position = UDim2.new(1, -20, 0, 0)
-	toggleSign.BackgroundTransparency = 1
-	toggleSign.Text = (defaultOpen == false) and "+" or "-"
-	toggleSign.TextColor3 = Color3.fromRGB(205, 205, 212)
-	toggleSign.Font = Enum.Font.GothamBold
-	toggleSign.TextSize = 13
-	toggleSign.Parent = header
-
-	local body = Instance.new("Frame")
-	body.Size = UDim2.new(1, 0, 0, 0)
-	body.BackgroundTransparency = 1
-	body.ClipsDescendants = true
-	body.Parent = c
-
-	local block = {
-		type = "tab",
-		header = header,
-		headerH = headerH,
-		body = body,
-		isOpen = (defaultOpen == nil) and true or defaultOpen,
-		children = {}
+	return {
+		Set = applySpeed,
+		Get = function() return currentSpeed end
 	}
-	table.insert(rootBlocks, block)
-
-	header.MouseButton1Click:Connect(function()
-		block.isOpen = not block.isOpen
-		toggleSign.Text = block.isOpen and "-" or "+"
-		relayout()
-	end)
-
-	relayout()
-
-	return buildContainerApi(function(obj, h)
-		obj.Size = UDim2.new(1, 0, 0, h)
-		obj.Parent = body
-		table.insert(block.children, { obj = obj, h = h })
-		relayout()
-	end)
 end
 
-return api
+-- Gibt eine fertig initialisierte UI-Instanz zurück
+return function(title)
+	return UILibrary.new(title)
+end
