@@ -189,7 +189,7 @@ local function attachSettingBox(row, normalHolder, labelText, defaultDelay, onDe
 		if num ~= nil then
 			num = math.max(0, num)
 			inp.Text = tostring(num)
-			if onDelayChange then onDelayChange(num) end
+			if type(onDelayChange) == "function" then onDelayChange(num) end
 		else
 			inp.Text = tostring(defaultDelay or 0.5)
 		end
@@ -206,17 +206,19 @@ local function buildContainerApi(addItemFn)
 	end
 
 	function target:OnReset(fn)
-		table.insert(env.__MyUiResetHooks, fn)
+		if type(fn) == "function" then
+			table.insert(env.__MyUiResetHooks, fn)
+		end
 	end
 
 	function target:SetTitle(txt)
-		titleLbl.Text = txt
+		titleLbl.Text = tostring(txt or "Combat")
 	end
 
 	function target:Section(txt)
 		local lbl = Instance.new("TextLabel")
 		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
+		lbl.Text = tostring(txt or "")
 		lbl.TextColor3 = Color3.fromRGB(225, 225, 228)
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 11
@@ -232,7 +234,7 @@ local function buildContainerApi(addItemFn)
 		b.Size = UDim2.new(1, 0, 1, 0)
 		b.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
 		b.BorderSizePixel = 0
-		b.Text = txt
+		b.Text = tostring(txt or "Button")
 		b.TextColor3 = Color3.fromRGB(215, 215, 220)
 		b.Font = Enum.Font.GothamBold
 		b.TextSize = 11
@@ -240,7 +242,7 @@ local function buildContainerApi(addItemFn)
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 3)
 		b.MouseButton1Click:Connect(function()
 			if not target:IsActive() then return end
-			task.spawn(cb)
+			if type(cb) == "function" then task.spawn(cb) end
 		end)
 
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.1
@@ -257,8 +259,8 @@ local function buildContainerApi(addItemFn)
 		box.Size = UDim2.new(1, 0, 1, 0)
 		box.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
 		box.BorderSizePixel = 0
-		box.Text = def or ""
-		box.PlaceholderText = ph or "TextBox"
+		box.Text = tostring(def or "")
+		box.PlaceholderText = tostring(ph or "TextBox")
 		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
 		box.TextColor3 = Color3.fromRGB(220, 220, 224)
 		box.Font = Enum.Font.GothamBold
@@ -268,7 +270,7 @@ local function buildContainerApi(addItemFn)
 		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 3)
 		box.FocusLost:Connect(function()
 			if not target:IsActive() then return end
-			cb(box.Text)
+			if type(cb) == "function" then cb(box.Text) end
 		end)
 
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
@@ -292,8 +294,8 @@ local function buildContainerApi(addItemFn)
 		box.Size = UDim2.new(1, -46, 1, 0)
 		box.Position = UDim2.new(0, 7, 0, 0)
 		box.BackgroundTransparency = 1
-		box.Text = defText or ""
-		box.PlaceholderText = ph or "..."
+		box.Text = tostring(defText or "")
+		box.PlaceholderText = tostring(ph or "...")
 		box.PlaceholderColor3 = Color3.fromRGB(145, 145, 152)
 		box.TextColor3 = Color3.fromRGB(225, 225, 230)
 		box.Font = Enum.Font.GothamBold
@@ -322,7 +324,7 @@ local function buildContainerApi(addItemFn)
 			s = newState and true or false
 			pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
 			knob.Position = s and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
-			if fireCb and target:IsActive() and onToggle then
+			if fireCb and target:IsActive() and type(onToggle) == "function" then
 				task.spawn(function() onToggle(s, box.Text) end)
 			end
 		end
@@ -330,7 +332,7 @@ local function buildContainerApi(addItemFn)
 
 		box.FocusLost:Connect(function()
 			if not target:IsActive() then return end
-			if onText then onText(box.Text, s) end
+			if type(onText) == "function" then onText(box.Text, s) end
 		end)
 
 		pill.MouseButton1Click:Connect(function()
@@ -358,7 +360,7 @@ local function buildContainerApi(addItemFn)
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -46, 1, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
+		lbl.Text = tostring(txt or "Toggle")
 		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 11
@@ -385,7 +387,9 @@ local function buildContainerApi(addItemFn)
 			s = newState and true or false
 			pill.BackgroundColor3 = s and Color3.fromRGB(70, 150, 105) or Color3.fromRGB(64, 64, 69)
 			knob.Position = s and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6)
-			if fireCb and target:IsActive() then task.spawn(function() cb(s) end) end
+			if fireCb and target:IsActive() and type(cb) == "function" then
+				task.spawn(function() cb(s) end)
+			end
 		end
 		setState(s, false)
 
@@ -438,9 +442,14 @@ local function buildContainerApi(addItemFn)
 			if not target:IsActive() or #list == 0 then return end
 			idx = (idx % #list) + 1
 			btn.Text = tostring(list[idx])
-			if cb then task.spawn(function() cb(list[idx]) end) end
+			if type(cb) == "function" then
+				task.spawn(function() cb(list[idx]) end)
+			end
 		end)
-		target:OnReset(function() idx = startIdx btn.Text = tostring(list[idx] or "") end)
+		target:OnReset(function()
+			idx = startIdx
+			btn.Text = tostring(list[idx] or "")
+		end)
 
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
@@ -460,7 +469,7 @@ local function buildContainerApi(addItemFn)
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -36, 0, 16)
 		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
+		lbl.Text = tostring(txt or "Slider")
 		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 11
@@ -491,15 +500,19 @@ local function buildContainerApi(addItemFn)
 		fill.BorderSizePixel = 0
 		fill.Parent = track
 
-		local startVal = math.clamp(def or minV, minV, maxV)
+		local startVal = math.clamp(tonumber(def) or tonumber(minV) or 0, tonumber(minV) or 0, tonumber(maxV) or 100)
 		local val, drag = startVal, false
 
 		local function setVal(v, fireCb)
-			val = math.clamp(math.round(v), minV, maxV)
-			local span = math.max(1, maxV - minV)
-			fill.Size = UDim2.new((val - minV) / span, 0, 1, 0)
+			local lo = tonumber(minV) or 0
+			local hi = tonumber(maxV) or 100
+			val = math.clamp(math.round(tonumber(v) or lo), lo, hi)
+			local span = math.max(1, hi - lo)
+			fill.Size = UDim2.new((val - lo) / span, 0, 1, 0)
 			valLbl.Text = tostring(val)
-			if fireCb and target:IsActive() then task.spawn(function() cb(val) end) end
+			if fireCb and target:IsActive() and type(cb) == "function" then
+				task.spawn(function() cb(val) end)
+			end
 		end
 		setVal(val, false)
 
@@ -509,8 +522,10 @@ local function buildContainerApi(addItemFn)
 		end)
 		uis.InputChanged:Connect(function(inp)
 			if drag and target:IsActive() and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+				local lo = tonumber(minV) or 0
+				local hi = tonumber(maxV) or 100
 				local pct = math.clamp((inp.Position.X - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
-				setVal(minV + (maxV - minV) * pct, true)
+				setVal(lo + (hi - lo) * pct, true)
 			end
 		end)
 
@@ -534,7 +549,7 @@ local function buildContainerApi(addItemFn)
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -28, 1, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Text = txt
+		lbl.Text = tostring(txt or "Picker")
 		lbl.TextColor3 = Color3.fromRGB(220, 220, 224)
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 11
@@ -562,7 +577,9 @@ local function buildContainerApi(addItemFn)
 			idx = (idx % #palette) + 1
 			curCol = palette[idx]
 			box.BackgroundColor3 = curCol
-			task.spawn(function() cb(curCol) end)
+			if type(cb) == "function" then
+				task.spawn(function() cb(curCol) end)
+			end
 		end)
 		target:OnReset(function() idx = 1 curCol = startCol box.BackgroundColor3 = curCol end)
 
@@ -578,10 +595,10 @@ local function buildContainerApi(addItemFn)
 			active = v
 			runId += 1
 			local cur = runId
-			if active then
+			if active and type(fn) == "function" then
 				task.spawn(function()
 					while active and cur == runId and target:IsActive() do
-						fn()
+						pcall(fn)
 						task.wait(waitTime)
 					end
 				end)
@@ -597,10 +614,10 @@ local function buildContainerApi(addItemFn)
 				active = v
 				runId += 1
 				local cur = runId
-				if active then
+				if active and type(fn) == "function" then
 					task.spawn(function()
 						while active and cur == runId and target:IsActive() do
-							fn(curText)
+							pcall(fn, curText)
 							task.wait(waitTime)
 						end
 					end)
@@ -635,7 +652,8 @@ local function buildContainerApi(addItemFn)
 		end)
 		local conn = lp.CharacterAdded:Connect(function(char)
 			if target:IsActive() then
-				char:WaitForChild("Humanoid").WalkSpeed = spd
+				local hum = char:WaitForChild("Humanoid", 10)
+				if hum then hum.WalkSpeed = spd end
 			end
 		end)
 		target:OnReset(function()
@@ -668,7 +686,7 @@ function api:Tab(name, defaultOpen)
 	tabLbl.Size = UDim2.new(1, -24, 1, 0)
 	tabLbl.Position = UDim2.new(0, 7, 0, 0)
 	tabLbl.BackgroundTransparency = 1
-	tabLbl.Text = name
+	tabLbl.Text = tostring(name or "Tab")
 	tabLbl.TextColor3 = Color3.fromRGB(230, 230, 234)
 	tabLbl.Font = Enum.Font.GothamBold
 	tabLbl.TextSize = 11
