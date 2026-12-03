@@ -21,7 +21,7 @@ end
 
 local function corner(parent, radius)
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius or 6)
+	c.CornerRadius = UDim.new(0, radius or 8)
 	c.Parent = parent
 	return c
 end
@@ -97,17 +97,17 @@ function UILibrary.new(title)
 
 	local main = Instance.new("Frame")
 	main.Name = "Main"
-	main.Size = UDim2.new(0, 340, 0, 355)
-	main.Position = UDim2.new(0.5, -170, 0.5, -177)
-	main.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+	main.Size = UDim2.new(0, 540, 0, 615)
+	main.Position = UDim2.new(0.5, -270, 0.5, -307)
+	main.BackgroundColor3 = Color3.fromRGB(22, 22, 24)
 	main.BorderSizePixel = 0
 	main.ClipsDescendants = true
 	main.Parent = gui
-	corner(main, 10)
+	corner(main, 14)
 
 	local header = Instance.new("Frame")
 	header.Name = "Header"
-	header.Size = UDim2.new(1, 0, 0, 48)
+	header.Size = UDim2.new(1, 0, 0, 75)
 	header.BackgroundColor3 = Color3.fromRGB(26, 26, 29)
 	header.BorderSizePixel = 0
 	header.Parent = main
@@ -115,20 +115,20 @@ function UILibrary.new(title)
 
 	local titleLbl = Instance.new("TextLabel")
 	titleLbl.Name = "Title"
-	titleLbl.Size = UDim2.new(1, -110, 1, 0)
-	titleLbl.Position = UDim2.new(0, 16, 0, 0)
+	titleLbl.Size = UDim2.new(1, -180, 1, 0)
+	titleLbl.Position = UDim2.new(0, 25, 0, 0)
 	titleLbl.BackgroundTransparency = 1
 	titleLbl.Text = self.Title
 	titleLbl.TextColor3 = Color3.fromRGB(238, 238, 240)
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 	titleLbl.Font = Enum.Font.GothamBold
-	titleLbl.TextSize = 15
+	titleLbl.TextSize = 25
 	titleLbl.Parent = header
 
 	local topBtns = Instance.new("Frame")
 	topBtns.Name = "TopButtons"
-	topBtns.Size = UDim2.new(0, 76, 0, 30)
-	topBtns.Position = UDim2.new(1, -90, 0.5, -15)
+	topBtns.Size = UDim2.new(0, 122, 0, 55)
+	topBtns.Position = UDim2.new(1, -140, 0.5, -27)
 	topBtns.BackgroundTransparency = 1
 	topBtns.Parent = header
 
@@ -136,50 +136,50 @@ function UILibrary.new(title)
 	topLayout.FillDirection = Enum.FillDirection.Horizontal
 	topLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 	topLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	topLayout.Padding = UDim.new(0, 8)
+	topLayout.Padding = UDim.new(0, 12)
 	topLayout.Parent = topBtns
 
 	local minBtn = Instance.new("TextButton")
 	minBtn.Name = "-"
-	minBtn.Size = UDim2.new(0, 32, 0, 30)
-	minBtn.BackgroundColor3 = Color3.fromRGB(42, 42, 46)
+	minBtn.Size = UDim2.new(0, 55, 0, 55)
+	minBtn.BackgroundColor3 = Color3.fromRGB(46, 46, 50)
 	minBtn.Text = "-"
 	minBtn.TextColor3 = Color3.fromRGB(225, 225, 228)
 	minBtn.Font = Enum.Font.GothamBold
-	minBtn.TextSize = 15
+	minBtn.TextSize = 25
 	minBtn.BorderSizePixel = 0
 	minBtn.Parent = topBtns
-	corner(minBtn, 7)
+	corner(minBtn, 10)
 
 	local sBtn = Instance.new("TextButton")
 	sBtn.Name = "S"
-	sBtn.Size = UDim2.new(0, 32, 0, 30)
-	sBtn.BackgroundColor3 = Color3.fromRGB(42, 42, 46)
+	sBtn.Size = UDim2.new(0, 55, 0, 55)
+	sBtn.BackgroundColor3 = Color3.fromRGB(46, 46, 50)
 	sBtn.Text = "S"
 	sBtn.TextColor3 = Color3.fromRGB(225, 225, 228)
 	sBtn.Font = Enum.Font.GothamMedium
-	sBtn.TextSize = 13
+	sBtn.TextSize = 25
 	sBtn.BorderSizePixel = 0
 	sBtn.Parent = topBtns
-	corner(sBtn, 7)
+	corner(sBtn, 10)
 
 	local tabRow = Instance.new("Frame")
 	tabRow.Name = "TabRow"
-	tabRow.Size = UDim2.new(1, -32, 0, 26)
-	tabRow.Position = UDim2.new(0, 16, 0, 54)
+	tabRow.Size = UDim2.new(1, -50, 0, 34)
+	tabRow.Position = UDim2.new(0, 25, 0, 82)
 	tabRow.BackgroundTransparency = 1
 	tabRow.Visible = false
 	tabRow.Parent = main
 
 	local tabRowLayout = Instance.new("UIListLayout")
 	tabRowLayout.FillDirection = Enum.FillDirection.Horizontal
-	tabRowLayout.Padding = UDim.new(0, 8)
+	tabRowLayout.Padding = UDim.new(0, 10)
 	tabRowLayout.Parent = tabRow
 
 	local body = Instance.new("Frame")
 	body.Name = "Body"
-	body.Size = UDim2.new(1, 0, 1, -48)
-	body.Position = UDim2.new(0, 0, 0, 48)
+	body.Size = UDim2.new(1, 0, 1, -75)
+	body.Position = UDim2.new(0, 0, 0, 75)
 	body.BackgroundTransparency = 1
 	body.Parent = main
 
@@ -192,7 +192,7 @@ function UILibrary.new(title)
 			savedSize = main.Size
 			body.Visible = false
 			tabRow.Visible = false
-			main.Size = UDim2.new(savedSize.X.Scale, savedSize.X.Offset, 0, 48)
+			main.Size = UDim2.new(savedSize.X.Scale, savedSize.X.Offset, 0, 75)
 		else
 			main.Size = savedSize
 			body.Visible = true
@@ -227,30 +227,30 @@ function UILibrary:Tab(name, isDefault)
 	page.Size = UDim2.new(1, 0, 1, 0)
 	page.BackgroundTransparency = 1
 	page.BorderSizePixel = 0
-	page.ScrollBarThickness = 2
+	page.ScrollBarThickness = 3
 	page.ScrollBarImageColor3 = Color3.fromRGB(70, 70, 76)
 	page.CanvasSize = UDim2.new(0, 0, 0, 0)
 	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	page.Visible = false
 	page.Parent = self._body
-	pad(page, 6, 14, 16, 16)
+	pad(page, 10, 20, 25, 25)
 
 	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 10)
+	list.Padding = UDim.new(0, 14)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = page
 
 	local btn = Instance.new("TextButton")
 	btn.Name = tostring(name) .. "Tab"
-	btn.Size = UDim2.new(0, 76, 1, 0)
-	btn.BackgroundColor3 = Color3.fromRGB(34, 34, 38)
+	btn.Size = UDim2.new(0, 96, 1, 0)
+	btn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
 	btn.Text = tostring(name)
-	btn.TextColor3 = Color3.fromRGB(185, 185, 192)
+	btn.TextColor3 = Color3.fromRGB(190, 190, 196)
 	btn.Font = Enum.Font.GothamMedium
-	btn.TextSize = 12
+	btn.TextSize = 14
 	btn.BorderSizePixel = 0
 	btn.Parent = self._tabRow
-	corner(btn, 6)
+	corner(btn, 8)
 
 	local tab = setmetatable({
 		_ui = self,
@@ -263,18 +263,18 @@ function UILibrary:Tab(name, isDefault)
 
 	if #self.Tabs > 1 then
 		self._tabRow.Visible = true
-		self._body.Position = UDim2.new(0, 0, 0, 84)
-		self._body.Size = UDim2.new(1, 0, 1, -84)
+		self._body.Position = UDim2.new(0, 0, 0, 124)
+		self._body.Size = UDim2.new(1, 0, 1, -124)
 	end
 
 	local function activate()
 		for _, t in ipairs(self.Tabs) do
 			t._page.Visible = false
-			t._btn.BackgroundColor3 = Color3.fromRGB(34, 34, 38)
-			t._btn.TextColor3 = Color3.fromRGB(185, 185, 192)
+			t._btn.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
+			t._btn.TextColor3 = Color3.fromRGB(190, 190, 196)
 		end
 		page.Visible = true
-		btn.BackgroundColor3 = Color3.fromRGB(54, 54, 60)
+		btn.BackgroundColor3 = Color3.fromRGB(58, 58, 64)
 		btn.TextColor3 = Color3.fromRGB(245, 245, 248)
 		self.ActiveTab = tab
 	end
@@ -291,13 +291,13 @@ end
 function TabClass:Section(titleText)
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = tostring(titleText) .. "Section"
-	lbl.Size = UDim2.new(1, 0, 0, 20)
+	lbl.Size = UDim2.new(1, 0, 0, 28)
 	lbl.BackgroundTransparency = 1
 	lbl.Text = tostring(titleText)
-	lbl.TextColor3 = Color3.fromRGB(210, 210, 215)
+	lbl.TextColor3 = Color3.fromRGB(215, 215, 220)
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.Font = Enum.Font.GothamBold
-	lbl.TextSize = 12
+	lbl.TextSize = 16
 	lbl.Parent = self._page
 	return lbl
 end
@@ -305,15 +305,15 @@ end
 function TabClass:Button(labelText, callback)
 	local btn = Instance.new("TextButton")
 	btn.Name = tostring(labelText) .. "Button"
-	btn.Size = UDim2.new(1, 0, 0, 32)
+	btn.Size = UDim2.new(1, 0, 0, 52)
 	btn.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
 	btn.Text = tostring(labelText)
-	btn.TextColor3 = Color3.fromRGB(232, 232, 236)
+	btn.TextColor3 = Color3.fromRGB(235, 235, 238)
 	btn.Font = Enum.Font.GothamMedium
-	btn.TextSize = 12
+	btn.TextSize = 16
 	btn.BorderSizePixel = 0
 	btn.Parent = self._page
-	corner(btn, 6)
+	corner(btn, 8)
 
 	btn.MouseButton1Click:Connect(function()
 		if callback then
@@ -327,18 +327,18 @@ end
 function TabClass:TextBox(placeholderText, defaultText, onEnter)
 	local box = Instance.new("TextBox")
 	box.Name = tostring(placeholderText) .. "Input"
-	box.Size = UDim2.new(1, 0, 0, 32)
+	box.Size = UDim2.new(1, 0, 0, 52)
 	box.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
 	box.Text = tostring(defaultText or "")
 	box.PlaceholderText = tostring(placeholderText or "TextBox")
-	box.TextColor3 = Color3.fromRGB(220, 220, 224)
+	box.TextColor3 = Color3.fromRGB(225, 225, 228)
 	box.PlaceholderColor3 = Color3.fromRGB(130, 130, 136)
 	box.Font = Enum.Font.GothamMedium
-	box.TextSize = 12
+	box.TextSize = 16
 	box.ClearTextOnFocus = false
 	box.BorderSizePixel = 0
 	box.Parent = self._page
-	corner(box, 6)
+	corner(box, 8)
 
 	box.FocusLost:Connect(function(enterPressed)
 		if onEnter then
@@ -352,45 +352,45 @@ end
 local function makeSwitch(parent, labelText, onChange)
 	local row = Instance.new("Frame")
 	row.Name = tostring(labelText) .. "Row"
-	row.Size = UDim2.new(1, 0, 0, 34)
+	row.Size = UDim2.new(1, 0, 0, 80)
 	row.BackgroundTransparency = 1
 	row.Parent = parent
 
 	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, -64, 1, 0)
+	lbl.Size = UDim2.new(1, -120, 1, 0)
 	lbl.BackgroundTransparency = 1
 	lbl.Text = tostring(labelText)
 	lbl.TextColor3 = Color3.fromRGB(228, 228, 232)
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.Font = Enum.Font.GothamBold
-	lbl.TextSize = 13
+	lbl.TextSize = 21
 	lbl.Parent = row
 
 	local track = Instance.new("TextButton")
 	track.Name = "Track"
-	track.Size = UDim2.new(0, 52, 0, 28)
-	track.Position = UDim2.new(1, -52, 0.5, -14)
+	track.Size = UDim2.new(0, 100, 0, 50)
+	track.Position = UDim2.new(1, -100, 0.5, -25)
 	track.BackgroundColor3 = Color3.fromRGB(56, 56, 61)
 	track.Text = ""
 	track.AutoButtonColor = false
 	track.BorderSizePixel = 0
 	track.Parent = row
-	corner(track, 14)
+	corner(track, 25)
 
 	local knob = Instance.new("Frame")
 	knob.Name = "Knob"
-	knob.Size = UDim2.new(0, 22, 0, 22)
-	knob.Position = UDim2.new(0, 3, 0.5, -11)
+	knob.Size = UDim2.new(0, 36, 0, 36)
+	knob.Position = UDim2.new(0, 7, 0.5, -18)
 	knob.BackgroundColor3 = Color3.fromRGB(248, 248, 250)
 	knob.BorderSizePixel = 0
 	knob.Parent = track
-	corner(knob, 11)
+	corner(knob, 18)
 
 	local state = false
 	local function setVal(v)
 		state = (v == true)
 		track.BackgroundColor3 = state and Color3.fromRGB(48, 155, 95) or Color3.fromRGB(56, 56, 61)
-		knob.Position = state and UDim2.new(1, -25, 0.5, -11) or UDim2.new(0, 3, 0.5, -11)
+		knob.Position = state and UDim2.new(1, -43, 0.5, -18) or UDim2.new(0, 7, 0.5, -18)
 		if onChange then
 			onChange(state)
 		end
@@ -436,21 +436,22 @@ function TabClass:Selector(labelText, options, onSelect)
 
 	local btn = Instance.new("TextButton")
 	btn.Name = tostring(labelText) .. "Selector"
-	btn.Size = UDim2.new(1, 0, 0, 32)
+	btn.Size = UDim2.new(1, 0, 0, 70)
 	btn.BackgroundColor3 = Color3.fromRGB(46, 46, 50)
-	btn.Text = "  " .. tostring(items[idx] or labelText) .. "   >"
-	btn.TextColor3 = Color3.fromRGB(228, 228, 232)
+	btn.Text = tostring(items[idx] or labelText) .. "   >"
+	btn.TextColor3 = Color3.fromRGB(232, 232, 236)
 	btn.TextXAlignment = Enum.TextXAlignment.Right
 	btn.Font = Enum.Font.GothamMedium
-	btn.TextSize = 12
+	btn.TextSize = 22
 	btn.BorderSizePixel = 0
 	btn.Parent = self._page
-	corner(btn, 6)
+	corner(btn, 10)
+	pad(btn, 0, 0, 20, 20)
 
 	btn.MouseButton1Click:Connect(function()
 		if #items == 0 then return end
 		idx = (idx % #items) + 1
-		btn.Text = "  " .. tostring(items[idx]) .. "   >"
+		btn.Text = tostring(items[idx]) .. "   >"
 		if onSelect then
 			pcall(onSelect, items[idx], idx)
 		end
@@ -472,28 +473,28 @@ function TabClass:Picker(labelText, defaultColor, onPick)
 
 	local row = Instance.new("Frame")
 	row.Name = tostring(labelText) .. "Picker"
-	row.Size = UDim2.new(1, 0, 0, 32)
+	row.Size = UDim2.new(1, 0, 0, 56)
 	row.BackgroundTransparency = 1
 	row.Parent = self._page
 
 	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, -44, 1, 0)
+	lbl.Size = UDim2.new(1, -64, 1, 0)
 	lbl.BackgroundTransparency = 1
 	lbl.Text = tostring(labelText)
 	lbl.TextColor3 = Color3.fromRGB(228, 228, 232)
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.Font = Enum.Font.GothamBold
-	lbl.TextSize = 13
+	lbl.TextSize = 18
 	lbl.Parent = row
 
 	local swatch = Instance.new("TextButton")
-	swatch.Size = UDim2.new(0, 28, 0, 22)
-	swatch.Position = UDim2.new(1, -28, 0.5, -11)
+	swatch.Size = UDim2.new(0, 44, 0, 32)
+	swatch.Position = UDim2.new(1, -44, 0.5, -16)
 	swatch.BackgroundColor3 = curColor
 	swatch.Text = ""
 	swatch.BorderSizePixel = 0
 	swatch.Parent = row
-	corner(swatch, 5)
+	corner(swatch, 6)
 
 	swatch.MouseButton1Click:Connect(function()
 		idx = (idx % #palette) + 1
@@ -514,37 +515,37 @@ function TabClass:BoxLoop(label, defaultText, delayTime, callback)
 
 	local boxFrame = Instance.new("Frame")
 	boxFrame.Name = tostring(label) .. "Box"
-	boxFrame.Size = UDim2.new(1, 0, 0, 42)
+	boxFrame.Size = UDim2.new(1, 0, 0, 66)
 	boxFrame.BackgroundColor3 = Color3.fromRGB(36, 36, 40)
 	boxFrame.BorderSizePixel = 0
 	boxFrame.Parent = self._page
-	corner(boxFrame, 7)
+	corner(boxFrame, 10)
 
 	local textBox = Instance.new("TextBox")
-	textBox.Size = UDim2.new(1, -112, 1, 0)
-	textBox.Position = UDim2.new(0, 12, 0, 0)
+	textBox.Size = UDim2.new(1, -165, 1, 0)
+	textBox.Position = UDim2.new(0, 18, 0, 0)
 	textBox.BackgroundTransparency = 1
 	textBox.Text = current
 	textBox.PlaceholderText = tostring(label)
-	textBox.TextColor3 = Color3.fromRGB(220, 220, 224)
+	textBox.TextColor3 = Color3.fromRGB(225, 225, 228)
 	textBox.PlaceholderColor3 = Color3.fromRGB(130, 130, 136)
 	textBox.TextXAlignment = Enum.TextXAlignment.Left
 	textBox.Font = Enum.Font.GothamMedium
-	textBox.TextSize = 13
+	textBox.TextSize = 18
 	textBox.ClearTextOnFocus = false
 	textBox.Parent = boxFrame
 
 	local setBtn = Instance.new("TextButton")
-	setBtn.Size = UDim2.new(0, 92, 0, 30)
-	setBtn.Position = UDim2.new(1, -98, 0.5, -15)
+	setBtn.Size = UDim2.new(0, 136, 0, 46)
+	setBtn.Position = UDim2.new(1, -146, 0.5, -23)
 	setBtn.BackgroundColor3 = Color3.fromRGB(54, 54, 59)
 	setBtn.Text = "Set Egg"
 	setBtn.TextColor3 = Color3.fromRGB(238, 238, 240)
 	setBtn.Font = Enum.Font.GothamBold
-	setBtn.TextSize = 12
+	setBtn.TextSize = 16
 	setBtn.BorderSizePixel = 0
 	setBtn.Parent = boxFrame
-	corner(setBtn, 6)
+	corner(setBtn, 8)
 
 	textBox.FocusLost:Connect(function()
 		current = textBox.Text
@@ -615,50 +616,50 @@ function TabClass:WalkSpeed(label, minVal, maxVal, defaultVal)
 
 	local wrap = Instance.new("Frame")
 	wrap.Name = tostring(label) .. "Slider"
-	wrap.Size = UDim2.new(1, 0, 0, 46)
+	wrap.Size = UDim2.new(1, 0, 0, 70)
 	wrap.BackgroundTransparency = 1
 	wrap.Parent = self._page
 
 	local top = Instance.new("Frame")
-	top.Size = UDim2.new(1, 0, 0, 28)
+	top.Size = UDim2.new(1, 0, 0, 40)
 	top.BackgroundTransparency = 1
 	top.Parent = wrap
 
 	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, -64, 1, 0)
+	lbl.Size = UDim2.new(1, -90, 1, 0)
 	lbl.BackgroundTransparency = 1
 	lbl.Text = tostring(label)
 	lbl.TextColor3 = Color3.fromRGB(228, 228, 232)
 	lbl.TextXAlignment = Enum.TextXAlignment.Left
 	lbl.Font = Enum.Font.GothamBold
-	lbl.TextSize = 13
+	lbl.TextSize = 21
 	lbl.Parent = top
 
 	local valLbl = Instance.new("TextLabel")
-	valLbl.Size = UDim2.new(0, 52, 1, 0)
-	valLbl.Position = UDim2.new(1, -52, 0, 0)
+	valLbl.Size = UDim2.new(0, 80, 1, 0)
+	valLbl.Position = UDim2.new(1, -80, 0, 0)
 	valLbl.BackgroundTransparency = 1
 	valLbl.Text = tostring(curS)
 	valLbl.TextColor3 = Color3.fromRGB(228, 228, 232)
 	valLbl.TextXAlignment = Enum.TextXAlignment.Right
 	valLbl.Font = Enum.Font.GothamBold
-	valLbl.TextSize = 13
+	valLbl.TextSize = 21
 	valLbl.Parent = top
 
 	local bar = Instance.new("Frame")
-	bar.Size = UDim2.new(1, 0, 0, 4)
-	bar.Position = UDim2.new(0, 0, 1, -6)
+	bar.Size = UDim2.new(1, 0, 0, 9)
+	bar.Position = UDim2.new(0, 0, 1, -12)
 	bar.BackgroundColor3 = Color3.fromRGB(58, 58, 64)
 	bar.BorderSizePixel = 0
 	bar.Parent = wrap
-	corner(bar, 2)
+	corner(bar, 4)
 
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.new((curS - minS) / math.max(maxS - minS, 1), 0, 1, 0)
 	fill.BackgroundColor3 = Color3.fromRGB(235, 235, 240)
 	fill.BorderSizePixel = 0
 	fill.Parent = bar
-	corner(fill, 2)
+	corner(fill, 4)
 
 	local function setSpeed(v)
 		curS = math.clamp(math.floor(tonumber(v) or minS), minS, maxS)
