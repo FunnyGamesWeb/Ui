@@ -1,7 +1,6 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
-local RunService = game:GetService("RunService")
 
 local function getRequestFunc()
 	return (syn and syn.request)
@@ -194,7 +193,7 @@ function WebhookModule:TrackMilestones(options)
 end
 
 -- ============================================================================
--- BASE UI LIBRARY WITH "S" AND EXTENSIBLE "A" BUTTON
+-- UI LIBRARY WITH "S" AND "A" BUTTONS
 -- ============================================================================
 local UILibrary = {}
 UILibrary.__index = UILibrary
@@ -217,7 +216,6 @@ function UILibrary.new(title)
 		end
 	end)
 
-	-- Bestehendes UI mit gleichem Namen entfernen
 	if parentGui:FindFirstChild("FunnyGamesUI") then
 		parentGui.FunnyGamesUI:Destroy()
 	end
@@ -271,7 +269,6 @@ function UILibrary.new(title)
 	btnLayout.Padding = UDim.new(0, 6)
 	btnLayout.Parent = topButtonsHolder
 
-	-- "S" (Save) Button oben rechts
 	local saveBtn = Instance.new("TextButton")
 	saveBtn.Name = "S"
 	saveBtn.Size = UDim2.new(0, 26, 0, 26)
@@ -343,7 +340,6 @@ function UILibrary:_loadAutoConfig()
 	end
 end
 
--- Optionale Methode: "A"-Button neben "S" einfügen & Auto-Load nach Rejoin aktivieren
 function UILibrary:EnableAutoSave(customFileName)
 	if customFileName then
 		self._saveFile = customFileName .. ".json"
@@ -382,7 +378,6 @@ function UILibrary:EnableAutoSave(customFileName)
 	end)
 end
 
--- Optionale Methode: Webhook-Instanz erstellen
 function UILibrary:CreateWebhook(config)
 	return WebhookModule.new(config)
 end
@@ -431,7 +426,6 @@ function UILibrary:Tab(tabName, isDefault)
 	return tabObj
 end
 
--- Toggle + Loop Element
 function TabClass:Loop(label, delayTime, callback)
 	local state = false
 	local uiRef = self._ui
@@ -478,7 +472,6 @@ function TabClass:Loop(label, delayTime, callback)
 	}
 end
 
--- TextBox + Loop Element
 function TabClass:BoxLoop(label, defaultText, delayTime, callback)
 	local state = false
 	local currentText = tostring(defaultText or "")
@@ -556,7 +549,6 @@ function TabClass:BoxLoop(label, defaultText, delayTime, callback)
 	}
 end
 
--- Waypoints Loop Element
 function TabClass:Waypoints(label, delayTime, waypoints)
 	local state = false
 	waypoints = waypoints or {}
@@ -604,7 +596,6 @@ function TabClass:Waypoints(label, delayTime, waypoints)
 	}
 end
 
--- WalkSpeed Slider/Control Element
 function TabClass:WalkSpeed(label, minVal, maxVal, defaultVal)
 	local currentSpeed = tonumber(defaultVal) or 16
 	local uiRef = self._ui
@@ -661,7 +652,6 @@ function TabClass:WalkSpeed(label, minVal, maxVal, defaultVal)
 	}
 end
 
--- Gibt eine fertig initialisierte UI-Instanz zurück
 return function(title)
 	return UILibrary.new(title)
 end
