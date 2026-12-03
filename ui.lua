@@ -402,8 +402,12 @@ local function buildContainerApi(addItemFn)
 	end
 
 	function target:Dropdown(items, cb, def, delayCfg)
+		local list = (type(items) == "table") and items or {}
 		local startIdx = 1
-		if def and table.find(items, def) then startIdx = table.find(items, def) end
+		if def ~= nil and #list > 0 then
+			local found = table.find(list, def)
+			if found then startIdx = found end
+		end
 		local idx = startIdx
 
 		local row = Instance.new("Frame")
@@ -413,7 +417,7 @@ local function buildContainerApi(addItemFn)
 		btn.Size = UDim2.new(1, 0, 1, 0)
 		btn.BackgroundColor3 = Color3.fromRGB(48, 48, 52)
 		btn.BorderSizePixel = 0
-		btn.Text = items[idx] or ""
+		btn.Text = tostring(list[idx] or "")
 		btn.TextColor3 = Color3.fromRGB(215, 215, 220)
 		btn.Font = Enum.Font.GothamBold
 		btn.TextSize = 11
@@ -431,16 +435,16 @@ local function buildContainerApi(addItemFn)
 		arrow.Parent = btn
 
 		btn.MouseButton1Click:Connect(function()
-			if not target:IsActive() or #items == 0 then return end
-			idx = (idx % #items) + 1
-			btn.Text = items[idx]
-			task.spawn(function() cb(items[idx]) end)
+			if not target:IsActive() or #list == 0 then return end
+			idx = (idx % #list) + 1
+			btn.Text = tostring(list[idx])
+			if cb then task.spawn(function() cb(list[idx]) end) end
 		end)
-		target:OnReset(function() idx = startIdx btn.Text = items[idx] or "" end)
+		target:OnReset(function() idx = startIdx btn.Text = tostring(list[idx] or "") end)
 
 		local defD = (type(delayCfg) == "table" and delayCfg.default) or 0.5
 		local onD = type(delayCfg) == "table" and delayCfg.onChange or nil
-		attachSettingBox(row, btn, items[idx] or "Drop", defD, onD)
+		attachSettingBox(row, btn, tostring(list[idx] or "Drop"), defD, onD)
 		addItemFn(row, 24)
 	end
 
@@ -568,7 +572,6 @@ local function buildContainerApi(addItemFn)
 		addItemFn(row, 20)
 	end
 
-	-- Eingebaute Kurz-Helfer für saubere Hauptskripte
 	function target:Loop(txt, delay, fn)
 		local active, waitTime, runId = false, delay or 0.5, 0
 		target:Toggle(txt, function(v)
@@ -610,12 +613,13 @@ local function buildContainerApi(addItemFn)
 	end
 
 	function target:Waypoints(txt, delay, points)
+		local list = (type(points) == "table") and points or {}
 		local idx = 1
 		target:Loop(txt, delay, function()
-			if #points == 0 then return end
+			if #list == 0 then return end
 			local hrp = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
-			if hrp then hrp.CFrame = CFrame.new(points[idx]) end
-			idx = (idx % #points) + 1
+			if hrp then hrp.CFrame = CFrame.new(list[idx]) end
+			idx = (idx % #list) + 1
 		end)
 	end
 
