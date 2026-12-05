@@ -6,23 +6,19 @@ local lp = Players.LocalPlayer
 
 local env = (type(getgenv) == "function") and getgenv() or _G
 
--- 1) alte Toggles/Loops sauber ausschalten (solange die alte Session noch aktiv ist)
 if env.__MyUiResetHooks then
-	for _, fn in ipairs(env.__MyUiResetHooks) do pcall(fn) end
+	for _, fn in ipairs(env.__MyUiResetHooks) do pcall(fn, true) end
 end
 env.__MyUiResetHooks = {}
 
--- 2) alte Session ungültig machen -> alles Alte hört auf
 env.__MyUiSession = (env.__MyUiSession or 0) + 1
 local mySession = env.__MyUiSession
 
--- 3) alte Events trennen
 if env.__MyUiConns then
 	for _, cn in ipairs(env.__MyUiConns) do pcall(function() cn:Disconnect() end) end
 end
 env.__MyUiConns = {}
 
--- 4) altes GUI überall löschen
 local function wipe(parent)
 	if not parent then return end
 	pcall(function()
@@ -59,9 +55,15 @@ local function track(cn)
 	return cn
 end
 
--- =========================================================
--- 1. HELPER + THEME-SYSTEM
--- =========================================================
+local function shutdown()
+	for _, fn in ipairs(env.__MyUiResetHooks) do pcall(fn, true) end
+	env.__MyUiResetHooks = {}
+	env.__MyUiSession += 1
+	for _, cn in ipairs(env.__MyUiConns) do pcall(function() cn:Disconnect() end) end
+	env.__MyUiConns = {}
+	g:Destroy()
+end
+
 local GB = Enum.Font.GothamBold
 local TI = TweenInfo.new(0.12, Enum.EasingStyle.Quad)
 local PLACEHOLDER = Color3.fromRGB(150, 150, 158)
@@ -113,9 +115,36 @@ local DEFAULT = {
 	dropdownText = rgb(230, 230, 234),
 }
 
+local function themeFrom(o)
+	return {
+		window = o.win, header = o.hdr, tab = o.tab, text = o.txt,
+		btnS = o.btn, btnC = o.btn, btnMin = o.btn, btnX = o.xbg or rgb(70, 40, 43), btnText = o.txt, btnXText = rgb(235, 110, 115),
+		button = o.btn, buttonText = o.txt,
+		toggleOff = o.off, toggleOn = o.on,
+		box = o.btn, boxText = o.txt, field = o.hdr,
+		sliderTrack = o.btn, sliderFill = o.fill or o.on,
+		dropdown = o.btn, dropdownText = o.txt,
+	}
+end
+
+local BLUE = themeFrom({ win = rgb(20, 26, 42), hdr = rgb(13, 18, 32), tab = rgb(28, 38, 62), btn = rgb(38, 52, 88), txt = rgb(230, 238, 255), on = rgb(75, 145, 255), off = rgb(60, 72, 100) })
+
+local TEMPLATES = {
+	{ name = "Dark", colors = DEFAULT, alpha = 0 },
+	{ name = "Red", colors = themeFrom({ win = rgb(40, 20, 22), hdr = rgb(30, 12, 14), tab = rgb(58, 28, 30), btn = rgb(82, 36, 40), txt = rgb(255, 235, 235), on = rgb(235, 70, 70), off = rgb(96, 56, 58) }), alpha = 0 },
+	{ name = "Blue", colors = BLUE, alpha = 0 },
+	{ name = "Green", colors = themeFrom({ win = rgb(20, 36, 26), hdr = rgb(12, 26, 17), tab = rgb(28, 54, 38), btn = rgb(38, 76, 52), txt = rgb(232, 255, 240), on = rgb(70, 195, 115), off = rgb(58, 92, 68) }), alpha = 0 },
+	{ name = "Purple", colors = themeFrom({ win = rgb(32, 22, 44), hdr = rgb(23, 14, 34), tab = rgb(48, 32, 68), btn = rgb(68, 46, 96), txt = rgb(245, 235, 255), on = rgb(185, 95, 245), off = rgb(88, 68, 110) }), alpha = 0 },
+	{ name = "Orange", colors = themeFrom({ win = rgb(42, 30, 20), hdr = rgb(32, 22, 13), tab = rgb(64, 44, 28), btn = rgb(92, 62, 36), txt = rgb(255, 242, 228), on = rgb(245, 150, 50), off = rgb(110, 84, 60) }), alpha = 0 },
+	{ name = "Pink", colors = themeFrom({ win = rgb(44, 24, 36), hdr = rgb(34, 16, 27), tab = rgb(66, 36, 54), btn = rgb(94, 50, 76), txt = rgb(255, 236, 247), on = rgb(250, 110, 180), off = rgb(112, 70, 98) }), alpha = 0 },
+	{ name = "Light", colors = themeFrom({ win = rgb(236, 236, 241), hdr = rgb(220, 220, 228), tab = rgb(206, 206, 215), btn = rgb(190, 190, 200), txt = rgb(30, 30, 34), on = rgb(45, 165, 85), off = rgb(150, 150, 160), fill = rgb(60, 60, 66), xbg = rgb(236, 200, 200) }), alpha = 0 },
+	{ name = "Transparent", colors = themeFrom({ win = rgb(18, 18, 20), hdr = rgb(10, 10, 12), tab = rgb(40, 40, 44), btn = rgb(60, 60, 66), txt = rgb(240, 240, 244), on = rgb(45, 165, 85), off = rgb(90, 90, 96), fill = rgb(240, 240, 244) }), alpha = 0.55 },
+	{ name = "Glass Blue", colors = BLUE, alpha = 0.5 },
+}
+
 local GROUPS = {
 	{ "Whole UI", { { "window", "Background" }, { "header", "Title bar" }, { "tab", "Tabs / Rows" }, { "text", "Text" } } },
-	{ "Header Buttons", { { "btnS", "S Button" }, { "btnC", "C Button" }, { "btnMin", "- Button" }, { "btnX", "X Button (Big)" }, { "btnText", "Button Text" }, { "btnXText", "X Text" } } },
+	{ "Header Buttons", { { "btnC", "Gear Button" }, { "btnS", "Clock Button" }, { "btnMin", "- Button" }, { "btnX", "X Button" }, { "btnText", "Icon / Text" }, { "btnXText", "X Text" } } },
 	{ "Buttons", { { "button", "Background" }, { "buttonText", "Text" } } },
 	{ "Toggles", { { "toggleOff", "Off" }, { "toggleOn", "On" } } },
 	{ "TextBox / ToggleBox", { { "box", "Background" }, { "boxText", "Text" }, { "field", "Inner fields" } } },
@@ -129,7 +158,9 @@ for _, grp in ipairs(GROUPS) do
 end
 
 local THEME_FILE = "MyShortUI_theme.json"
+local OPT_FILE = "MyShortUI_options.json"
 local T = {}
+local ALPHA = 0
 
 local function loadTheme()
 	local data = env.MyShortUiTheme
@@ -148,6 +179,9 @@ local function loadTheme()
 			T[k] = v
 		end
 	end
+	if type(data) == "table" and type(data.alpha) == "number" then
+		ALPHA = math.clamp(data.alpha, 0, 0.9)
+	end
 end
 loadTheme()
 
@@ -155,7 +189,7 @@ local function toByte(x) return math.floor(x * 255 + 0.5) end
 
 local saveToken = 0
 local function saveTheme()
-	local data = {}
+	local data = { alpha = ALPHA }
 	for k, c in pairs(T) do data[k] = { toByte(c.R), toByte(c.G), toByte(c.B) } end
 	env.MyShortUiTheme = data
 	saveToken += 1
@@ -180,8 +214,13 @@ local function bind(keys, fn)
 	fn()
 end
 
-local function paint(inst, prop, key)
+local NO_ALPHA = { toggleOff = true, toggleOn = true, sliderFill = true }
+
+local function paint(inst, prop, key, noAlpha)
 	bind(key, function() inst[prop] = T[key] end)
+	if prop == "BackgroundColor3" and not noAlpha and not NO_ALPHA[key] then
+		bind("alpha", function() inst.BackgroundTransparency = ALPHA end)
+	end
 end
 
 local function setColor(key, col, noSave)
@@ -190,9 +229,20 @@ local function setColor(key, col, noSave)
 	if not noSave then saveTheme() end
 end
 
-local function resetTheme()
-	for k, v in pairs(DEFAULT) do setColor(k, v, true) end
+local function setAlpha(a, noSave)
+	ALPHA = math.clamp(a, 0, 0.9)
+	for _, fn in ipairs(bindings.alpha or {}) do pcall(fn) end
+	if not noSave then saveTheme() end
+end
+
+local function applyTemplate(tpl)
+	for k, v in pairs(DEFAULT) do setColor(k, tpl.colors[k] or v, true) end
+	setAlpha(tpl.alpha, true)
 	saveTheme()
+end
+
+local function resetTheme()
+	applyTemplate(TEMPLATES[1])
 end
 
 local function themeToLua()
@@ -201,8 +251,63 @@ local function themeToLua()
 		local c = T[k]
 		table.insert(out, string.format("\t%s = Color3.fromRGB(%d, %d, %d),", k, toByte(c.R), toByte(c.G), toByte(c.B)))
 	end
+	table.insert(out, string.format("\talpha = %.2f,", ALPHA))
 	table.insert(out, "}")
 	return table.concat(out, "\n")
+end
+
+local saved = {}
+local optRegistry = {}
+local idCount = {}
+
+local function loadSaved()
+	local data = env.MyShortUiSaved
+	if type(data) ~= "table" then
+		pcall(function()
+			if type(isfile) == "function" and isfile(OPT_FILE) then
+				data = HttpService:JSONDecode(readfile(OPT_FILE))
+			end
+		end)
+	end
+	saved = (type(data) == "table") and data or {}
+end
+loadSaved()
+
+local function writeOptions(data)
+	pcall(function()
+		if type(writefile) == "function" then
+			writefile(OPT_FILE, HttpService:JSONEncode(data))
+		end
+	end)
+end
+
+local function saveOptions()
+	local data = {}
+	local n = 0
+	for _, e in ipairs(optRegistry) do
+		local ok, val = pcall(e.get)
+		if ok and val ~= nil then
+			data[e.id] = val
+			n += 1
+		end
+	end
+	saved = data
+	env.MyShortUiSaved = data
+	writeOptions(data)
+	return n
+end
+
+local function clearSaved()
+	saved = {}
+	env.MyShortUiSaved = nil
+	writeOptions({})
+end
+
+local function makeId(scope, kind, label)
+	local base = scope .. "|" .. kind .. "|" .. label
+	idCount[base] = (idCount[base] or 0) + 1
+	if idCount[base] > 1 then return base .. "#" .. idCount[base] end
+	return base
 end
 
 local function hover(btn, baseFn)
@@ -224,7 +329,6 @@ local function newText(parent, v, text, key)
 	return l
 end
 
--- Globaler Drag-Handler (Fenster + Slider), nur 2 Events insgesamt
 local activeDrag = nil
 local function isPress(i)
 	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
@@ -261,7 +365,6 @@ local function makeDraggable(frame, handle)
 	end)
 end
 
--- Größen für kleines / großes GUI
 local VIEWS = {
 	{ id = "small", ts = 11, r = 3, lpad = 0, ipad = 7, rowBg = false, btnH = 24, togH = 22, slH = 26, secH = 16, pickH = 22,
 		dot = 14, inW = 48, inH = 18, slTopY = 0, slTrY = 21, slTrH = 3, pickW = 22, pickBH = 14 },
@@ -269,13 +372,13 @@ local VIEWS = {
 		dot = 16, inW = 54, inH = 20, slTopY = 3, slTrY = 24, slTrH = 4, pickW = 26, pickBH = 16 },
 }
 
--- Gemeinsamer Zustand
 local settingsMode, themeMode = false, false
 local settingEntries = {}
 local hdrRefresh = {}
 local modeBtns = {}
 local themeEntry = nil
 local activeBigTab = nil
+local currentMode = (env.MyShortUiMode == "big") and "big" or "small"
 
 local function refreshHdr()
 	for _, f in ipairs(hdrRefresh) do f() end
@@ -294,14 +397,44 @@ local function hdrButton(parent, text, key, size, xOff, ts, getOn, textKey)
 	end
 	local function refresh() b.BackgroundColor3 = base() end
 	bind(key, refresh)
+	bind("alpha", function() b.BackgroundTransparency = ALPHA end)
 	table.insert(hdrRefresh, refresh)
 	hover(b, base)
 	return b
 end
 
--- =========================================================
--- 2. KLEINES GUI
--- =========================================================
+local function ringIcon(btn, diameter)
+	local ring = mk("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0, diameter, 0, diameter),
+		BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 11,
+	}, btn)
+	corner(ring, diameter)
+	local st = mk("UIStroke", { Thickness = 2, Color = T.btnText }, ring)
+	bind("btnText", function() st.Color = T.btnText end)
+end
+
+local function iconPart(btn, w, h, ax, ay, px, py, rot)
+	local f = mk("Frame", {
+		AnchorPoint = Vector2.new(ax, ay), Position = UDim2.new(0.5, px, 0.5, py), Size = UDim2.new(0, w, 0, h),
+		BorderSizePixel = 0, Rotation = rot or 0, ZIndex = 11,
+	}, btn)
+	paint(f, "BackgroundColor3", "btnText", true)
+end
+
+local function gearIcon(btn)
+	ringIcon(btn, 9)
+	for i = 0, 7 do
+		local a = math.rad(i * 45)
+		iconPart(btn, 3, 3, 0.5, 0.5, math.cos(a) * 6.5, math.sin(a) * 6.5, i * 45)
+	end
+end
+
+local function clockIcon(btn)
+	ringIcon(btn, 12)
+	iconPart(btn, 2, 5, 0.5, 1, 0, 0, 0)
+	iconPart(btn, 4, 2, 0, 0.5, 0, 0, 0)
+end
+
 local W, topH, pad = 216, 28, 5
 
 local m = mk("Frame", {
@@ -316,10 +449,11 @@ corner(top, 4)
 paint(top, "BackgroundColor3", "header")
 
 local topFix = mk("Frame", { Size = UDim2.new(1, 0, 0, 6), Position = UDim2.new(0, 0, 1, -6), BorderSizePixel = 0 }, top)
-paint(topFix, "BackgroundColor3", "header")
+bind("header", function() topFix.BackgroundColor3 = T.header end)
+bind("alpha", function() topFix.BackgroundTransparency = ALPHA > 0 and 1 or 0 end)
 
 local titleLbl = mk("TextLabel", {
-	Size = UDim2.new(1, -144, 1, 0), Position = UDim2.new(0, 72, 0, 0), BackgroundTransparency = 1,
+	Size = UDim2.new(1, -102, 1, 0), Position = UDim2.new(0, 8, 0, 0), BackgroundTransparency = 1,
 	Text = "Combat", Font = GB, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center,
 	TextTruncate = Enum.TextTruncate.AtEnd,
 }, top)
@@ -327,9 +461,12 @@ paint(titleLbl, "TextColor3", "text")
 
 makeDraggable(m, top)
 
-local sBtn = hdrButton(top, "S", "btnS", 20, -66, 11, function() return settingsMode end)
-local cBtn = hdrButton(top, "C", "btnC", 20, -44, 11, function() return themeMode end)
-local minBtn = hdrButton(top, "-", "btnMin", 20, -22, 14)
+local gearBtn = hdrButton(top, "", "btnC", 20, -90, 11, function() return themeMode end)
+gearIcon(gearBtn)
+local clockBtn = hdrButton(top, "", "btnS", 20, -68, 11, function() return settingsMode end)
+clockIcon(clockBtn)
+local minBtn = hdrButton(top, "-", "btnMin", 20, -46, 14)
+local xBtn = hdrButton(top, "X", "btnX", 20, -24, 11, nil, "btnXText")
 
 local c = mk("Frame", { Size = UDim2.new(1, -16, 0, 0), Position = UDim2.new(0, 8, 0, topH + 6), BackgroundTransparency = 1 }, m)
 
@@ -411,23 +548,21 @@ minBtn.MouseButton1Click:Connect(function()
 	open = not open
 	relayout()
 end)
-sBtn.MouseButton1Click:Connect(function()
+clockBtn.MouseButton1Click:Connect(function()
 	if not open then open = true end
 	themeMode = false
 	settingsMode = not settingsMode
 	relayout()
 	refreshSettingsView()
 end)
-cBtn.MouseButton1Click:Connect(function()
+gearBtn.MouseButton1Click:Connect(function()
 	if not open then open = true end
 	themeMode = not themeMode
 	relayout()
 	refreshHdr()
 end)
+xBtn.MouseButton1Click:Connect(shutdown)
 
--- =========================================================
--- 3. GROSSES GUI (oben in der Mitte)
--- =========================================================
 local bigW, bigH, bigTopH = 540, 360, 32
 
 local bm = mk("Frame", {
@@ -441,7 +576,8 @@ local bTop = mk("Frame", { Size = UDim2.new(1, 0, 0, bigTopH), BorderSizePixel =
 corner(bTop, 6)
 paint(bTop, "BackgroundColor3", "header")
 local bTopFix = mk("Frame", { Size = UDim2.new(1, 0, 0, 6), Position = UDim2.new(0, 0, 1, -6), BorderSizePixel = 0 }, bTop)
-paint(bTopFix, "BackgroundColor3", "header")
+bind("header", function() bTopFix.BackgroundColor3 = T.header end)
+bind("alpha", function() bTopFix.BackgroundTransparency = ALPHA > 0 and 1 or 0 end)
 
 makeDraggable(bm, bTop)
 
@@ -451,8 +587,10 @@ local bTitle = mk("TextLabel", {
 }, bTop)
 paint(bTitle, "TextColor3", "text")
 
-local bSBtn = hdrButton(bTop, "S", "btnS", 22, -99, 11, function() return settingsMode end)
-local bCBtn = hdrButton(bTop, "C", "btnC", 22, -74, 11, function() return activeBigTab ~= nil and activeBigTab == themeEntry end)
+local bGearBtn = hdrButton(bTop, "", "btnC", 22, -99, 11, function() return activeBigTab ~= nil and activeBigTab == themeEntry end)
+gearIcon(bGearBtn)
+local bClockBtn = hdrButton(bTop, "", "btnS", 22, -74, 11, function() return settingsMode end)
+clockIcon(bClockBtn)
 local bMinBtn = hdrButton(bTop, "-", "btnMin", 22, -49, 14)
 local bCloseBtn = hdrButton(bTop, "X", "btnX", 22, -24, 11, nil, "btnXText")
 
@@ -469,6 +607,24 @@ mk("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), P
 
 local bPageHost = mk("Frame", { Size = UDim2.new(1, -167, 1, -12), Position = UDim2.new(0, 159, 0, 6), BackgroundTransparency = 1 }, bBody)
 
+local bigPill = mk("TextButton", {
+	Name = "BigPill", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 150, 0, 30), Position = UDim2.new(0.5, 0, 0, 12),
+	BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false,
+}, g)
+corner(bigPill, 15)
+paint(bigPill, "BackgroundColor3", "header")
+mk("UIStroke", { Thickness = 1, Color = rgb(80, 80, 88) }, bigPill)
+local pillLbl = mk("TextLabel", {
+	Size = UDim2.new(1, -40, 1, 0), Position = UDim2.new(0, 14, 0, 0), BackgroundTransparency = 1,
+	Text = "Combat", Font = GB, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left,
+}, bigPill)
+paint(pillLbl, "TextColor3", "text")
+local pillPlus = mk("TextLabel", {
+	Size = UDim2.new(0, 24, 1, 0), Position = UDim2.new(1, -28, 0, 0), BackgroundTransparency = 1,
+	Text = "+", Font = GB, TextSize = 16,
+}, bigPill)
+paint(pillPlus, "TextColor3", "btnText")
+
 local bigOpen = true
 local bigTabs, userTabs, prevTab, firstUserTab = {}, 0, nil, nil
 
@@ -476,12 +632,13 @@ local function refreshBigTabs()
 	for _, t in ipairs(bigTabs) do
 		local sel = (t == activeBigTab)
 		t.btn.BackgroundColor3 = sel and lighten(T.tab, 0.15) or T.tab
+		t.btn.BackgroundTransparency = ALPHA
 		t.btn.TextColor3 = sel and T.text or T.text:Lerp(T.tab, 0.45)
 		t.scroll.Visible = sel
 	end
 	refreshHdr()
 end
-bind({ "tab", "text" }, refreshBigTabs)
+bind({ "tab", "text", "alpha" }, refreshBigTabs)
 
 local function selectBigTab(entry)
 	activeBigTab = entry
@@ -526,31 +683,21 @@ end
 
 local function setBigOpen(state)
 	bigOpen = state
-	bBody.Visible = bigOpen
-	bTopFix.Visible = bigOpen
-	bMinBtn.Text = bigOpen and "-" or "+"
-	bm.Size = bigOpen and UDim2.new(0, bigW, 0, bigH) or UDim2.new(0, 240, 0, bigTopH)
+	local isBig = currentMode == "big"
+	bm.Visible = isBig and bigOpen
+	bigPill.Visible = isBig and not bigOpen
 end
 
-bMinBtn.MouseButton1Click:Connect(function() setBigOpen(not bigOpen) end)
+bMinBtn.MouseButton1Click:Connect(function() setBigOpen(false) end)
+bigPill.MouseButton1Click:Connect(function() setBigOpen(true) end)
+bCloseBtn.MouseButton1Click:Connect(shutdown)
 
-bCloseBtn.MouseButton1Click:Connect(function()
-	for _, fn in ipairs(env.__MyUiResetHooks) do pcall(fn) end
-	env.__MyUiResetHooks = {}
-	env.__MyUiSession += 1
-	for _, cn in ipairs(env.__MyUiConns) do pcall(function() cn:Disconnect() end) end
-	env.__MyUiConns = {}
-	g:Destroy()
-end)
-
-bSBtn.MouseButton1Click:Connect(function()
-	if not bigOpen then setBigOpen(true) end
+bClockBtn.MouseButton1Click:Connect(function()
 	settingsMode = not settingsMode
 	refreshSettingsView()
 end)
 
-bCBtn.MouseButton1Click:Connect(function()
-	if not bigOpen then setBigOpen(true) end
+bGearBtn.MouseButton1Click:Connect(function()
 	if activeBigTab == themeEntry then
 		selectBigTab(prevTab or firstUserTab or themeEntry)
 	else
@@ -559,26 +706,19 @@ bCBtn.MouseButton1Click:Connect(function()
 	end
 end)
 
--- =========================================================
--- 4. MODUS-WECHSEL
--- =========================================================
-local currentMode = (env.MyShortUiMode == "big") and "big" or "small"
-
 local function applyUiMode(modeStr)
 	currentMode = (modeStr == "big") and "big" or "small"
 	env.MyShortUiMode = currentMode
 	local isBig = (currentMode == "big")
 	m.Visible = not isBig
-	bm.Visible = isBig
+	bm.Visible = isBig and bigOpen
+	bigPill.Visible = isBig and not bigOpen
 	if isBig and not activeBigTab then selectBigTab(firstUserTab or themeEntry) end
 	for _, b in ipairs(modeBtns) do
 		b.Text = isBig and "Switch to Small UI" or "Switch to Big UI"
 	end
 end
 
--- =========================================================
--- 5. THEME-EDITOR (klein: C Button, groß: Tab "Theme")
--- =========================================================
 local PRESETS = {
 	rgb(255, 255, 255), rgb(20, 20, 22), rgb(60, 60, 66), rgb(235, 70, 70),
 	rgb(70, 195, 115), rgb(75, 145, 255), rgb(245, 195, 65), rgb(185, 95, 245),
@@ -597,6 +737,16 @@ local function buildThemeEditor(parent, v)
 		paint(b, "TextColor3", "buttonText")
 		hover(b, function() return T.button end)
 		b.MouseButton1Click:Connect(fn)
+		return b
+	end
+
+	local function flashButton(text, fn)
+		local b
+		b = plainButton(text, function()
+			local msg = fn()
+			b.Text = msg
+			task.delay(1.4, function() b.Text = text end)
+		end)
 		return b
 	end
 
@@ -621,7 +771,7 @@ local function buildThemeEditor(parent, v)
 		lbl.Position = UDim2.new(0, 8, 0, 0)
 		local sw = mk("Frame", { Size = UDim2.new(0, 22, 0, 14), Position = UDim2.new(1, -30, 0.5, -7), BorderSizePixel = 0 }, head)
 		corner(sw, 3)
-		paint(sw, "BackgroundColor3", key)
+		paint(sw, "BackgroundColor3", key, true)
 		mk("UIStroke", { Color = rgb(95, 95, 102), Thickness = 1 }, sw)
 
 		local ed = mk("Frame", { Size = UDim2.new(1, 0, 0, 98), BorderSizePixel = 0, Visible = false, LayoutOrder = 2 }, holder)
@@ -703,28 +853,74 @@ local function buildThemeEditor(parent, v)
 	local sw = plainButton("", function() applyUiMode(currentMode == "big" and "small" or "big") end)
 	table.insert(modeBtns, sw)
 
+	header("Options")
+	flashButton("Save current options", function()
+		return "Saved (" .. saveOptions() .. ")"
+	end)
+	flashButton("Clear saved options", function()
+		clearSaved()
+		return "Cleared"
+	end)
+
+	header("Templates")
+	local grid = mk("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = nxt() }, parent)
+	mk("UIGridLayout", {
+		CellSize = UDim2.new(0.5, -2, 0, v.btnH), CellPadding = UDim2.new(0, 4, 0, 4), SortOrder = Enum.SortOrder.LayoutOrder,
+	}, grid)
+	for i, tpl in ipairs(TEMPLATES) do
+		local b = mk("TextButton", {
+			BorderSizePixel = 0, Text = tpl.name, Font = GB, TextSize = v.ts, TextColor3 = tpl.colors.buttonText,
+			BackgroundColor3 = tpl.colors.button, AutoButtonColor = false, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = i,
+		}, grid)
+		mk("UIPadding", { PaddingLeft = UDim.new(0, 8) }, b)
+		corner(b, v.r)
+		local d = mk("Frame", { Size = UDim2.new(0, 8, 0, 8), Position = UDim2.new(1, -14, 0.5, -4), BorderSizePixel = 0, BackgroundColor3 = tpl.colors.toggleOn }, b)
+		corner(d, 8)
+		b.MouseButton1Click:Connect(function() applyTemplate(tpl) end)
+	end
+
+	header("Transparency")
+	local trow = mk("Frame", { Size = UDim2.new(1, 0, 0, 34), BorderSizePixel = 0, LayoutOrder = nxt() }, parent)
+	corner(trow, v.r)
+	paint(trow, "BackgroundColor3", "tab")
+	local tl = newText(trow, v, "Amount", "text")
+	tl.Size = UDim2.new(1, -60, 0, 16)
+	tl.Position = UDim2.new(0, 8, 0, 3)
+	local tv = mk("TextLabel", {
+		Size = UDim2.new(0, 40, 0, 14), Position = UDim2.new(1, -48, 0, 4), BorderSizePixel = 0, Text = "", Font = GB, TextSize = v.ts,
+	}, trow)
+	corner(tv, v.r)
+	paint(tv, "BackgroundColor3", "field")
+	paint(tv, "TextColor3", "boxText")
+	local tbar = mk("TextButton", { Size = UDim2.new(1, -16, 0, 4), Position = UDim2.new(0, 8, 0, 24), BorderSizePixel = 0, Text = "", AutoButtonColor = false }, trow)
+	corner(tbar, 2)
+	paint(tbar, "BackgroundColor3", "sliderTrack")
+	local tfill = mk("Frame", { Size = UDim2.new(0, 0, 1, 0), BorderSizePixel = 0 }, tbar)
+	corner(tfill, 2)
+	paint(tfill, "BackgroundColor3", "sliderFill")
+	dragger(tbar, function(p) setAlpha(math.floor(p * 90 + 0.5) / 100) end)
+	bind("alpha", function()
+		tfill.Size = UDim2.new(ALPHA / 0.9, 0, 1, 0)
+		tv.Text = math.floor(ALPHA * 100 + 0.5) .. "%"
+	end)
+
 	for _, grp in ipairs(GROUPS) do
 		header(grp[1])
 		for _, it in ipairs(grp[2]) do colorRow(it[1], it[2]) end
 	end
 
 	plainButton("Reset Theme", resetTheme)
-	local copyBtn
-	copyBtn = plainButton("Copy Theme (Lua)", function()
+	flashButton("Copy Theme (Lua)", function()
 		pcall(function() setclipboard(themeToLua()) end)
-		copyBtn.Text = "Copied!"
-		task.delay(1.2, function() copyBtn.Text = "Copy Theme (Lua)" end)
+		return "Copied!"
 	end)
 end
 
 buildThemeEditor(themePanel, VIEWS[1])
 
-themeEntry = createBigTab("Theme", 9999)
+themeEntry = createBigTab("Settings", 9999)
 buildThemeEditor(themeEntry.scroll, VIEWS[2])
 
--- =========================================================
--- 6. ELEMENTE (gleiche Logik für klein + groß)
--- =========================================================
 local function shell(v)
 	local row = mk("Frame", { BackgroundTransparency = 1, BorderSizePixel = 0 })
 	if v.rowBg then
@@ -736,7 +932,6 @@ local function shell(v)
 	return row, normal
 end
 
--- S-Modus: Delay-Feld
 local function delayBox(v, row, normal, labelText, defDelay, onChange)
 	local sf = mk("Frame", { Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, Visible = false }, row)
 	corner(sf, v.r)
@@ -774,7 +969,6 @@ local function parseDelay(cfg, fallback)
 	return d, o
 end
 
--- runder Toggle-Punkt (wie im Screenshot)
 local function indicator(parent, v, getS, syncers, pos)
 	local d = v.dot
 	local b = mk("TextButton", {
@@ -794,8 +988,20 @@ local function indicator(parent, v, getS, syncers, pos)
 	return b
 end
 
-local function buildContainerApi(add)
+local function buildContainerApi(add, scope)
 	local target = {}
+
+	local function register(kind, label, getFn)
+		local id = makeId(scope, kind, label)
+		table.insert(optRegistry, { id = id, get = getFn })
+		return id, saved[id]
+	end
+
+	local function restoreCall(fn)
+		task.defer(function()
+			if target:IsActive() then pcall(fn) end
+		end)
+	end
 
 	function target:IsActive()
 		return env.__MyUiSession == mySession and g.Parent ~= nil
@@ -809,6 +1015,7 @@ local function buildContainerApi(add)
 		local s = tostring(txt or "Combat")
 		titleLbl.Text = s
 		bTitle.Text = s
+		pillLbl.Text = s
 	end
 
 	function target:SetMode(modeStr)
@@ -848,10 +1055,14 @@ local function buildContainerApi(add)
 		local phStr = tostring(ph or "TextBox")
 		local defD, onD = parseDelay(delayCfg, 0.5)
 		local boxes = {}
+		local id, sv = register("Box", phStr, function() return boxes[1] and boxes[1].Text or nil end)
+		local initText = tostring(def or "")
+		local restored = type(sv) == "string"
+		if restored then initText = sv end
 		for _, v in ipairs(VIEWS) do
 			local row = mk("Frame", { BackgroundTransparency = 1 })
 			local box = mk("TextBox", {
-				Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, Text = tostring(def or ""), PlaceholderText = phStr,
+				Size = UDim2.new(1, 0, 1, 0), BorderSizePixel = 0, Text = initText, PlaceholderText = phStr,
 				PlaceholderColor3 = PLACEHOLDER, Font = GB, TextSize = v.ts, ClearTextOnFocus = false,
 			}, row)
 			corner(box, v.r)
@@ -866,6 +1077,11 @@ local function buildContainerApi(add)
 			delayBox(v, row, box, phStr, defD, onD)
 			add(v, row, v.btnH)
 		end
+		if restored then
+			restoreCall(function()
+				if type(cb) == "function" then cb(initText) end
+			end)
+		end
 	end
 
 	function target:BoxToggle(ph, defText, onToggle, onText, defState, delayCfg)
@@ -874,6 +1090,15 @@ local function buildContainerApi(add)
 		local s = defState and true or false
 		local defD, onD = parseDelay(delayCfg, 0.5)
 		local syncers, boxes = {}, {}
+
+		local id, sv = register("BoxToggle", phStr, function()
+			return { t = boxes[1] and boxes[1].Text or initText, on = s }
+		end)
+		local restored = type(sv) == "table"
+		if restored then
+			if type(sv.t) == "string" then initText = sv.t end
+			if type(sv.on) == "boolean" then s = sv.on end
+		end
 
 		local function setState(n, fire)
 			s = n and true or false
@@ -914,7 +1139,16 @@ local function buildContainerApi(add)
 		end
 
 		setState(s, false)
-		target:OnReset(function() setState(defState and true or false, true) end)
+		if restored then
+			restoreCall(function()
+				if type(onText) == "function" then onText(initText, s) end
+				if s then setState(true, true) end
+			end)
+		end
+		target:OnReset(function()
+			local was = s
+			setState(false, was)
+		end)
 		return boxes[1]
 	end
 
@@ -923,6 +1157,10 @@ local function buildContainerApi(add)
 		local s = def and true or false
 		local defD, onD = parseDelay(delayCfg, 0.5)
 		local syncers = {}
+
+		local id, sv = register("Toggle", label, function() return s end)
+		local restored = type(sv) == "boolean"
+		if restored then s = sv end
 
 		local function setState(n, fire)
 			s = n and true or false
@@ -950,7 +1188,13 @@ local function buildContainerApi(add)
 		end
 
 		setState(s, false)
-		target:OnReset(function() setState(def and true or false, true) end)
+		if restored and s then
+			restoreCall(function() setState(true, true) end)
+		end
+		target:OnReset(function()
+			local was = s
+			setState(false, was)
+		end)
 	end
 
 	function target:Dropdown(items, cb, def, delayCfg)
@@ -960,6 +1204,13 @@ local function buildContainerApi(add)
 		local idx = startIdx
 		local defD, onD = parseDelay(delayCfg, 0.5)
 		local btns = {}
+
+		local id, sv = register("Dropdown", tostring(list[1] or "Drop"), function() return idx end)
+		local restored = false
+		if type(sv) == "number" and sv >= 1 and sv <= #list and sv == math.floor(sv) then
+			idx = sv
+			restored = true
+		end
 
 		local function setTxt()
 			local t = tostring(list[idx] or "")
@@ -998,6 +1249,12 @@ local function buildContainerApi(add)
 			add(v, row, v.btnH)
 		end
 
+		if restored then
+			restoreCall(function()
+				if type(cb) == "function" then cb(list[idx]) end
+			end)
+		end
+
 		target:OnReset(function()
 			idx = startIdx
 			setTxt()
@@ -1012,6 +1269,10 @@ local function buildContainerApi(add)
 		local val = startVal
 		local defD, onD = parseDelay(delayCfg, 0.1)
 		local fills, vlabels = {}, {}
+
+		local id, sv = register("Slider", label, function() return val end)
+		local restored = type(sv) == "number"
+		if restored then val = math.clamp(math.round(sv), lo, hi) end
 
 		local function setVal(x, fire)
 			val = math.clamp(math.round(tonumber(x) or lo), lo, hi)
@@ -1061,6 +1322,9 @@ local function buildContainerApi(add)
 		end
 
 		setVal(val, false)
+		if restored then
+			restoreCall(function() setVal(val, true) end)
+		end
 		target:OnReset(function() setVal(startVal, true) end)
 	end
 
@@ -1074,6 +1338,18 @@ local function buildContainerApi(add)
 		local curCol = startCol
 		local defD, onD = parseDelay(delayCfg, 0.5)
 		local boxes = {}
+
+		local id, sv = register("Picker", label, function()
+			return { toByte(curCol.R), toByte(curCol.G), toByte(curCol.B) }
+		end)
+		local restored = false
+		if type(sv) == "table" and #sv == 3 then
+			curCol = Color3.fromRGB(sv[1], sv[2], sv[3])
+			restored = true
+			for i, pc in ipairs(palette) do
+				if toByte(pc.R) == sv[1] and toByte(pc.G) == sv[2] and toByte(pc.B) == sv[3] then idx = i end
+			end
+		end
 
 		local function step()
 			if not target:IsActive() then return end
@@ -1102,6 +1378,12 @@ local function buildContainerApi(add)
 
 			delayBox(v, row, normal, label, defD, onD)
 			add(v, row, v.pickH)
+		end
+
+		if restored then
+			restoreCall(function()
+				if type(cb) == "function" then cb(curCol) end
+			end)
 		end
 
 		target:OnReset(function()
@@ -1186,9 +1468,6 @@ local function buildContainerApi(add)
 	return target
 end
 
--- =========================================================
--- 7. ROOT-API + TABS
--- =========================================================
 local mainEntry = nil
 local api = buildContainerApi(function(v, obj, h)
 	obj.Size = UDim2.new(1, 0, 0, h)
@@ -1200,13 +1479,12 @@ local api = buildContainerApi(function(v, obj, h)
 		mainEntry = mainEntry or newUserTab("Main")
 		addBig(mainEntry, obj, h)
 	end
-end)
+end, "Main")
 
 function api:Tab(name, defaultOpen)
 	local tabName = tostring(name or "Tab")
 	local headerH = 22
 
-	-- kleines GUI
 	local header = mk("TextButton", {
 		Size = UDim2.new(1, 0, 0, headerH), BorderSizePixel = 0, Text = "", AutoButtonColor = false,
 	}, c)
@@ -1240,7 +1518,6 @@ function api:Tab(name, defaultOpen)
 		relayout()
 	end)
 
-	-- großes GUI
 	local entry = newUserTab(tabName)
 	if defaultOpen then selectBigTab(entry) end
 
@@ -1255,7 +1532,7 @@ function api:Tab(name, defaultOpen)
 		else
 			addBig(entry, obj, h)
 		end
-	end)
+	end, tabName)
 end
 
 refreshSettingsView()
