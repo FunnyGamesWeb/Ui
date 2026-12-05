@@ -435,10 +435,11 @@ local function applyUiMode(modeStr)
 	end
 end
 
--- Farbkonstanten für das kleine GUI (schwarzer Grund + graue Controls)
+-- Farbkonstanten für das kleine GUI (schwarzer Grund + graue Controls + Grün bei ON)
 local SMALL_GRAY = Color3.fromRGB(58, 58, 62)
 local SMALL_TOGGLE_TRACK = Color3.fromRGB(16, 16, 17)
-local SMALL_TOGGLE_KNOB_ON = Color3.fromRGB(165, 165, 172)
+local SMALL_TOGGLE_TRACK_ON = Color3.fromRGB(45, 165, 85)
+local SMALL_TOGGLE_KNOB_ON = Color3.fromRGB(215, 245, 225)
 local SMALL_TOGGLE_KNOB_OFF = Color3.fromRGB(110, 110, 116)
 
 local function buildContainerApi(addSmallFn, addBigFn)
@@ -613,12 +614,12 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		local function syncVisuals()
 			if pill and knob then
-				pill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				pill.BackgroundColor3 = s and SMALL_TOGGLE_TRACK_ON or SMALL_TOGGLE_TRACK
 				knob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				knob.Position = s and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
 			end
 			if bPill and bKnob then
-				bPill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				bPill.BackgroundColor3 = s and SMALL_TOGGLE_TRACK_ON or SMALL_TOGGLE_TRACK
 				bKnob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				bKnob.Position = s and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
 			end
@@ -757,12 +758,12 @@ local function buildContainerApi(addSmallFn, addBigFn)
 
 		local function syncVisuals()
 			if pill and knob then
-				pill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				pill.BackgroundColor3 = s and SMALL_TOGGLE_TRACK_ON or SMALL_TOGGLE_TRACK
 				knob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				knob.Position = s and UDim2.new(1, -15, 0.5, -6) or UDim2.new(0, 3, 0.5, -6)
 			end
 			if bPill and bKnob then
-				bPill.BackgroundColor3 = SMALL_TOGGLE_TRACK
+				bPill.BackgroundColor3 = s and SMALL_TOGGLE_TRACK_ON or SMALL_TOGGLE_TRACK
 				bKnob.BackgroundColor3 = s and SMALL_TOGGLE_KNOB_ON or SMALL_TOGGLE_KNOB_OFF
 				bKnob.Position = s and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
 			end
