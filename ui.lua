@@ -1,15 +1,3 @@
---[[
-	MyShortUI v2
-	- Look wie im Screenshot (dunkles Panel, runde Toggles, Slider mit Wertfeld)
-	- Neuer "C" Button (Theme) im kleinen GUI + "Theme" Tab im großen GUI
-	- Farben live ändern: Fenster, Header, Buttons, Toggles, TextBox, Slider, Dropdown, S / C / - / X Buttons
-	- Theme bleibt beim Neuladen erhalten (getgenv + optional writefile), kein Code speichern nötig
-	- Beim erneuten Laden: alte Features stoppen, alte Events trennen, altes GUI löschen
-]]
-
--- =========================================================
--- 0. SERVICES + ALTES UI STOPPEN / LÖSCHEN
--- =========================================================
 local Players = game:GetService("Players")
 local uis = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
